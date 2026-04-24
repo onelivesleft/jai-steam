@@ -138,7 +138,7 @@ FileWriteStreamCancel :: inline (writeHandle: UGCFileWriteStreamHandle_t) -> boo
 }
 
 
-FileExists :: inline (pchFile: *char) -> bool {
+RemoteStorageFileExists :: inline (pchFile: *char) -> bool {
     return SteamAPI_ISteamRemoteStorage_FileExists(steam_remote_storage, pchFile);
 }
 

@@ -27,8 +27,9 @@ InitSteam :: () -> success: bool #expand {
 
 ShutdownSteam :: (timeout : float64 = 0) -> clean: bool{
 	if timeout {
-		end_time := get_time() + timeout;
-		while get_time() < end_time && (awaiting_call_results(steam_pipe) || awaiting_call_results(steam_server_pipe)) {
+		start_time := current_time_monotonic();
+		timeout_ms := cast(s64) (timeout * 1000.0);
+		while to_milliseconds(current_time_monotonic() - start_time) < timeout_ms && (awaiting_call_results(steam_pipe) || awaiting_call_results(steam_server_pipe)) {
 			sleep_milliseconds(10);
 			RunCallbacks();
 		}
@@ -75,7 +76,7 @@ AwaitingCallResults :: () -> int {
 }
 
 ServerAwaitingCallResults :: () -> int {
-	return awaiting_call_results(server_steam_pipe);
+	return awaiting_call_results(steam_server_pipe);
 }
 
 // @TODO RemoveCallResult(handle), ServerRemoveCallResult(handle)
@@ -88,7 +89,7 @@ GetCallResult :: (index: int) -> handle: SteamAPICall_t, callresult_type: s32 {
 }
 
 ServerGetCallResult :: (index: int) -> handle: SteamAPICall_t, callresult_type: s32 {
-	handle, callresult_type := awaiting_call_results(server_steam_pipe, index);
+	handle, callresult_type := awaiting_call_results(steam_server_pipe, index);
 	return handle, callresult_type;
 }
 

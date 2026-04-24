@@ -693,7 +693,7 @@ RegisterCallback :: (callback: (%1) -> ()) {
     append(*callresult_internal_procs, "\n#scope_module\n\n\n");
 
     for callback_id, struct_name: callresult_structnames {
-        call_result_id, found := table_find(*callback_structnames, struct_name);
+        found, call_result_id := table_find(*callback_structnames, struct_name);
         assert(found, sprint("Can't find callback ID for %", struct_name));
         output(*callbacks_callresults, "                    case .%1;  run_call_results(CallResults.%1, completed_call_result.m_hAsyncCall, cast(*%1) call_result, io_failure);\n", struct_name);
         output(*callbacks_awaiting_callresults_count, "    for CallResults.%1  result += 1;\n", struct_name);
@@ -703,7 +703,7 @@ RegisterCallback :: (callback: (%1) -> ()) {
 
         output(*callbacks_procs, #string ___JAI
 RegisterCallResult :: (call_result_id: SteamAPICall_t, callback: (%1, bool) -> ()) {
-    procs, found := table_find(*CallResults.%1, call_result_id);
+    found, procs := table_find(*CallResults.%1, call_result_id);
     if !found {
         array : [..] %1_CallResult;
         procs = array;
@@ -717,7 +717,7 @@ RegisterCallResult :: (call_result_id: SteamAPICall_t, callback: (%1, bool) -> (
 
         output(*callresult_internal_procs, #string ___JAI
 run_call_results :: (callbacks: Table(SteamAPICall_t, [..] %1_CallResult), call_id: SteamAPICall_t, call_result: *%1, io_failure: bool) {
-    procs, found := table_find(*callbacks, call_id);
+    found, procs := table_find(*callbacks, call_id);
     if found {
         for procs  it(<<call_result, io_failure);
         array_reset(*procs);
