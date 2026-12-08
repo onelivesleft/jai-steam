@@ -147,7 +147,10 @@ GetFileDetails :: (pszFileName: *char, code: Code) -> SteamAPICall_t #expand {
         RegisterCallResult(
             call_result_id,
             (result: FileDetailsResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -167,4 +170,34 @@ BIsSubscribedFromFamilySharing :: inline () -> bool {
 
 BIsTimedTrial :: inline (punSecondsAllowed: *uint32, punSecondsPlayed: *uint32) -> bool {
     return SteamAPI_ISteamApps_BIsTimedTrial(steam_apps, punSecondsAllowed, punSecondsPlayed);
+}
+
+
+SetDlcContext :: inline (nAppID: AppId_t) -> bool {
+    return SteamAPI_ISteamApps_SetDlcContext(steam_apps, nAppID);
+}
+
+
+GetNumBetas :: inline (pnAvailable: *s32, pnPrivate: *s32) -> s32 {
+    return SteamAPI_ISteamApps_GetNumBetas(steam_apps, pnAvailable, pnPrivate);
+}
+
+
+GetBetaInfo :: inline (iBetaIndex: s32, punFlags: *uint32, punBuildID: *uint32, pchBetaName: *char, cchBetaName: s32, pchDescription: *char, cchDescription: s32, punLastUpdated: *uint32) -> bool {
+    return SteamAPI_ISteamApps_GetBetaInfo(steam_apps, iBetaIndex, punFlags, punBuildID, pchBetaName, cchBetaName, pchDescription, cchDescription, punLastUpdated);
+}
+
+
+SetActiveBeta :: inline (pchBetaName: *char) -> bool {
+    return SteamAPI_ISteamApps_SetActiveBeta(steam_apps, pchBetaName);
+}
+
+
+SetGamePerformanceSetting :: inline (setting: EGamePerformanceSetting) {
+    SteamAPI_ISteamApps_SetGamePerformanceSetting(steam_apps, setting);
+}
+
+
+SetGameRenderResolution :: inline (unWidth: uint32, unHeight: uint32) {
+    SteamAPI_ISteamApps_SetGameRenderResolution(steam_apps, unWidth, unHeight);
 }

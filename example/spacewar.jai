@@ -1,7 +1,7 @@
 // #Steam comment tags denote example API usage
 
 verbose :: true;
-#import "Steam"(verbose = verbose);  // #Steam
+#import,file "../module.jai"(verbose = verbose);  // #Steam
 
 Simp  :: #import "Simp";
 #import "Input";
@@ -10,7 +10,7 @@ Simp  :: #import "Simp";
 #import "Compiler";
 #import "Math";
 #import "Random";
-#import "Sound_Player";
+Sound :: #import "Sound_Player";
 #import "String";
 #import "Thread";
 #import "Window_Creation";
@@ -92,10 +92,11 @@ main :: () {
     }
 
     init();
+    defer Sound.sound_player_shutdown();
 
     while !quit {
         prev_time := now;
-        now = get_time();
+        now = seconds_since_init();
         dt = cast(float32) (now - prev_time);
 
         RunCallbacks();  // #Steam
@@ -107,7 +108,7 @@ main :: () {
         if in_menu  one_menu_tick();
 
         draw_one_frame();
-        update_sound_player(dt);
+        Sound.update(dt);
 
         reset_temporary_storage();
         sleep_milliseconds(cast,trunc(s32)(max(1.0, 10 - dt / 1000)));
@@ -243,7 +244,7 @@ handle_window_events :: () {
                         if `event.key_pressed  proc();
                     }
                     else
-                        <<key = cast(bool) `event.key_pressed;
+                        key.* = cast(bool) `event.key_pressed;
                 }
             }
 
@@ -322,7 +323,7 @@ one_game_tick :: () {
         if turning != 0 && engine_volume < TURN_ENGINE_VOLUME {
             engine_volume = TURN_ENGINE_VOLUME;
         }
-        if engine_volume > 0  play_sound(sfx_engine, engine_volume);
+        if engine_volume > 0  play_sound(*sfx_engine, engine_volume);
 
         label.actual_position = lerp(label.actual_position, position, dt * 2);
         end := label.actual_position;
@@ -391,7 +392,7 @@ fire_shot :: (using player: *Player) {
     if last_fired_at + LASER_COOLDOWN > now  return;
 
     last_fired_at = now;
-    play_sound(sfx_shot);
+    play_sound(*sfx_shot);
 
     c := cos(rotation);
     s := sin(rotation);
@@ -514,8 +515,7 @@ Triangle :: struct {
     p1: Vector3;
     p2: Vector3;
 
-    #place p0;
-    points : [3] Vector3;
+    #overlay(p0) points : [3] Vector3;
 }
 
 
@@ -1224,7 +1224,7 @@ d2_point_line_segment :: (point: Vector2, line_start: Vector2, line_end: Vector2
 }
 
 
-barycentric_uv :: (point: Vector2, triangle: Triangle) -> Vector2 #must {
+barycentric_uv :: (point: Vector2, triangle: Triangle) -> Vector2 {
     v0 := triangle.p2 - triangle.p0;
     v1 := triangle.p1 - triangle.p0;
     v2 := point       - triangle.p0;
@@ -1244,13 +1244,13 @@ barycentric_uv :: (point: Vector2, triangle: Triangle) -> Vector2 #must {
 }
 
 
-point_inside_triangle :: (point: Vector2, triangle: Triangle) -> bool #must {
+point_inside_triangle :: (point: Vector2, triangle: Triangle) -> bool {
     uv := barycentric_uv(point, triangle);
     return (uv.x >= 0) && (uv.y >= 0) && (uv.x + uv.y <= 1);
 }
 
 
-line_segment_inside_triangle :: (p0: Vector2, p1: Vector2, triangle: Triangle) -> bool #must {
+line_segment_inside_triangle :: (p0: Vector2, p1: Vector2, triangle: Triangle) -> bool {
     return point_inside_triangle(p0, triangle)
         || point_inside_triangle(p1, triangle)
         || line_segments_intersect(p0, p1, v2(triangle.p0), v2(triangle.p1))
@@ -1258,12 +1258,12 @@ line_segment_inside_triangle :: (p0: Vector2, p1: Vector2, triangle: Triangle) -
 }
 
 
-signed_2d_tri_area :: inline (a: Vector2, b: Vector2, c: Vector2) -> float #must {
+signed_2d_tri_area :: inline (a: Vector2, b: Vector2, c: Vector2) -> float {
     return (a.x - c.x) * (b.y - c.y) - (a.y - c.y) * (b.x - c.x);
 }
 
 
-line_segments_intersect :: (a: Vector2, b: Vector2, c: Vector2, d: Vector2) -> bool #must {
+line_segments_intersect :: (a: Vector2, b: Vector2, c: Vector2, d: Vector2) -> bool {
     a1 := signed_2d_tri_area(a, b, d);
     a2 := signed_2d_tri_area(a, b, c);
     if (a1 * a2 < 0) {
@@ -1279,73 +1279,42 @@ line_segments_intersect :: (a: Vector2, b: Vector2, c: Vector2, d: Vector2) -> b
 // :sound
 
 
-sfx_engine : *Mixer_Sound_Data;
-sfx_shot : *Mixer_Sound_Data;
-sound_player : *Sound_Player;
+sfx_engine: Sound.Sound_Data;
+sfx_shot: Sound.Sound_Data;
+engine_samples: [2856] s16;
+shot_samples: [2856] s16;
 
 TURN_ENGINE_VOLUME :: 0.1;
 
 
 init_sounds :: () {
-    sound_player = New(Sound_Player);
-    sound_player.update_history = true;
-    success := init(sound_player, xx window, true, true);
-    assert(success);
+    assert(Sound.sound_player_init(.{}));
 
-    pc : *void = cast,no_check(*void)main;
-
-    sfx_engine = New(Mixer_Sound_Data);
-    {
-        using sfx_engine;
-        name = "Ship Engine";
-        type = .LINEAR_SAMPLE_ARRAY;
-        nchannels = 1;
-        nsamples_times_nchannels = 22848 / 8;
-        sampling_rate = 22050;
-        samples = pc;
+    for *sample, i: engine_samples {
+        t := cast(float) i / engine_samples.count;
+        sample.* = cast(s16)(sin(t * 60) * sin(t * PI) * 6000);
+    }
+    for *sample, i: shot_samples {
+        t := cast(float) i / shot_samples.count;
+        sample.* = cast(s16)(sin(t * (200 - 80 * t)) * (1 - t) * 9000);
     }
 
-    sfx_shot = New(Mixer_Sound_Data);
-    {
-        using sfx_shot;
-        name = "Ship Gun";
-        type = .LINEAR_SAMPLE_ARRAY;
-        nchannels = 1;
-        nsamples_times_nchannels = 22848 / 8;
-        sampling_rate = 44100;
-        samples = xx __command_line_arguments[0];
-    }
+    sfx_engine.type = .LINEAR_SAMPLE_ARRAY;
+    sfx_engine.nsamples_times_nchannels = engine_samples.count;
+    sfx_engine.sampling_rate = 22050;
+    sfx_engine.samples = engine_samples.data;
+
+    sfx_shot.type = .LINEAR_SAMPLE_ARRAY;
+    sfx_shot.nsamples_times_nchannels = shot_samples.count;
+    sfx_shot.samples = shot_samples.data;
 }
 
 
-update_sound_player :: (dt: float) {
-    lock(*sound_player.sound_mutex);
-    defer unlock(*sound_player.sound_mutex);
-
-    pre_entity_update(sound_player);
-
-    for sound_player.streams
-        it.marked = true;
-
-    post_entity_update(sound_player, dt);
-}
-
-
-play_sound :: (data: *Mixer_Sound_Data, volume := 1.0, perturb := true) -> *Sound_Stream {
-    stream := make_stream(sound_player, data);
-
-    if stream
-        stream.sound_data = data;
-
-    if perturb && stream {
-        stream.user_volume_scale = random_get_within_range(0.7, 1);
-        stream.desired_rate = random_get_within_range(0.7, 1.22);
-    }
-
-    stream.user_volume_scale *= volume;
-    stream.repeat_end_position = cast(int)(data.sampling_rate * 234.475);
-
-    return stream;
+play_sound :: (data: *Sound.Sound_Data, volume := 1.0) {
+    stream := Sound.make_stream(data);
+    stream.user_volume_scale = volume * random_get_within_range(0.7, 1);
+    stream.rate_scale = random_get_within_range(0.7, 1.22);
+    Sound.start_playing(stream);
 }
 
 
@@ -1410,7 +1379,7 @@ operator- :: (vector3: Vector3, vector2: Vector2) -> Vector3 #symmetric {
 }
 
 
-v2 :: inline (x: $T, y: T) -> Vector2 #must {
+v2 :: inline (x: $T, y: T) -> Vector2 {
     result : Vector2 = ---;
     result.x = xx x;
     result.y = xx y;
@@ -1418,12 +1387,12 @@ v2 :: inline (x: $T, y: T) -> Vector2 #must {
 }
 
 
-v2 :: inline (vector3: Vector3) -> Vector2 #must {
-    return <<cast(*Vector2)(*vector3);
+v2 :: inline (vector3: Vector3) -> Vector2 {
+    return (.*)cast(*Vector2)(*vector3);
 }
 
 
-v3 :: inline (x: $T, y: T) -> Vector3 #must {
+v3 :: inline (x: $T, y: T) -> Vector3 {
     result : Vector3 = ---;
     result.x = xx x;
     result.y = xx y;
@@ -1432,12 +1401,12 @@ v3 :: inline (x: $T, y: T) -> Vector3 #must {
 }
 
 
-v3 :: inline (vector2: Vector2) -> Vector3 #must {
-    return <<cast(*Vector3)(*vector2);
+v3 :: inline (vector2: Vector2) -> Vector3 {
+    return (.*)cast(*Vector3)(*vector2);
 }
 
 
-v4 :: inline (p0: Vector2, p1: Vector2) -> Vector4 #must {
+v4 :: inline (p0: Vector2, p1: Vector2) -> Vector4 {
     result : Vector4 = ---;
     result.x = p0.x;
     result.y = p0.y;
@@ -1447,7 +1416,7 @@ v4 :: inline (p0: Vector2, p1: Vector2) -> Vector4 #must {
 }
 
 
-v4 :: inline (x: float, y: float, z: float, w: float) -> Vector4 #must {
+v4 :: inline (x: float, y: float, z: float, w: float) -> Vector4 {
     result : Vector4 = ---;
     result.x = x;
     result.y = y;
@@ -1457,7 +1426,7 @@ v4 :: inline (x: float, y: float, z: float, w: float) -> Vector4 #must {
 }
 
 
-parse_vector4 :: (s: string) -> Vector4 #must, success: bool {
+parse_vector4 :: (s: string) -> Vector4, success: bool {
     result : Vector4 = ---;
 
     components := split(s, ",");
@@ -1520,7 +1489,7 @@ action_menu_cancel : InputAnalogActionHandle_t;
 
 
 register_steam_input :: () {
-    InitInput();
+    InitInput(true);
 
     game_action_set = GetActionSetHandle("ship_controls");
     action_turn_left       = GetDigitalActionHandle("turn_left");
@@ -1544,7 +1513,7 @@ register_steam_input :: () {
 handle_steam_input :: () {
     player := me;
 
-    RunFrame();
+    RunFrame(false);
     controller_count := GetConnectedControllers(*raw_controllers[0]);
 
     if controller_count != raw_controller_count {
@@ -1703,16 +1672,16 @@ create_lobby :: () {
             return;
         }
 
-        `hosted_lobby = result.SteamIDLobby;
-        SetLobbyData(`hosted_lobby, "Language", "Jai");
-        SetLobbyData(`hosted_lobby, "HostName", to_c_string(`me.name));
-        SetLobbyData(`hosted_lobby, "PlayerCount", "1");
+        hosted_lobby = result.SteamIDLobby;
+        SetLobbyData(hosted_lobby, "Language", "Jai");
+        SetLobbyData(hosted_lobby, "HostName", to_c_string(me.name));
+        SetLobbyData(hosted_lobby, "PlayerCount", "1");
 
-        `current_lobby.handle = `hosted_lobby;
-        `current_lobby.host_name = `me.name;
-        `current_lobby.player_count = 1;
+        current_lobby.handle = hosted_lobby;
+        current_lobby.host_name = me.name;
+        current_lobby.player_count = 1;
 
-        log("Hosted lobby: %", `hosted_lobby);
+        log("Hosted lobby: %", hosted_lobby);
     });
 
     // @Note When the lobby is created you automatically join it, triggering a LobbyEnter_t callback
@@ -1793,28 +1762,28 @@ request_lobbies :: () {
         AddRequestLobbyListStringFilter("Language", "Jai", .k_ELobbyComparisonEqual);
 
         RequestLobbyList(#code {
-            if !`hosted_lobby_is_public  return;  // We're in friends-only mode, so ignore these public lobbies
+            if !hosted_lobby_is_public  return;  // We're in friends-only mode, so ignore these public lobbies
 
-            array_reset(*`lobby_list);
+            array_reset(*lobby_list);
             lobby_count : int = result.LobbiesMatching;  // needs explicit type to avoid unsigned wrap-around in for loop
             #if verbose  log("Found lobbies: %", lobby_count);
             for lobby_index: 0 .. lobby_count - 1 {
                 handle := GetLobbyByIndex(xx lobby_index);
-                log("---> % %", handle, `hosted_lobby); // @TODO remove
-                if handle == `hosted_lobby  continue;
+                log("---> % %", handle, hosted_lobby); // @TODO remove
+                if handle == hosted_lobby  continue;
                 host_name := GetLobbyData(handle, "HostName"); // tprint("%", handle);
                 player_count := GetLobbyData(handle, "PlayerCount");
-                `add_lobby(handle, host_name, player_count);
+                add_lobby(handle, host_name, player_count);
             }
 
-            `update_list_menu();
+            update_list_menu();
 
             /*
             dummy_lobby_count :: 40; // @TODO remove
             for 0 .. dummy_lobby_count - 1 {
-                player_count := cast(s64) `random_get_within_range(1, `MAX_PLAYERS);
-                name_index := cast(s64) `random_get_within_range(0, `random_names.count);
-                `add_lobby(xx `random_get(), `random_names[name_index], tprint("%", player_count));
+                player_count := cast(s64) random_get_within_range(1, MAX_PLAYERS);
+                name_index := cast(s64) random_get_within_range(0, random_names.count);
+                add_lobby(xx random_get(), random_names[name_index], tprint("%", player_count));
             }
             */
 
@@ -1901,14 +1870,14 @@ load_settings :: () {
             s := talloc_string(result.m_cubRead);
             success = FileReadAsyncComplete(result.m_hFileReadAsync, s.data, xx s.count);
             if success {
-                parts := `split(s, ":");
+                parts := split(s, ":");
                 if parts.count == 2 {
-                    vector, ok := `parse_vector4(parts[0]);
-                    if ok  `set_player_color(`me, vector);
+                    vector, ok := parse_vector4(parts[0]);
+                    if ok  set_player_color(me, vector);
                     else   success = false;
 
                     if success
-                        `current_hue, success = `parse_float(*parts[1]);
+                        current_hue, success = parse_float(*parts[1]);
                 }
             }
         }
@@ -1916,7 +1885,7 @@ load_settings :: () {
         if !success
             log_error("Failed to load config file from steam cloud.");
         else {
-            #if verbose  log("Loaded: % %", `me.color, `current_hue);
+            #if verbose  log("Loaded: % %", me.color, current_hue);
         }
     });
 

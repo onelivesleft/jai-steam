@@ -32,7 +32,10 @@ FileWriteAsync :: (pchFile: *char, pvData: *void, cubData: uint32, code: Code) -
         RegisterCallResult(
             call_result_id,
             (result: RemoteStorageFileWriteAsyncComplete_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -61,7 +64,10 @@ FileReadAsync :: (pchFile: *char, nOffset: uint32, cubToRead: uint32, code: Code
         RegisterCallResult(
             call_result_id,
             (result: RemoteStorageFileReadAsyncComplete_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -105,7 +111,10 @@ FileShare :: (pchFile: *char, code: Code) -> SteamAPICall_t #expand {
         RegisterCallResult(
             call_result_id,
             (result: RemoteStorageFileShareResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -138,7 +147,7 @@ FileWriteStreamCancel :: inline (writeHandle: UGCFileWriteStreamHandle_t) -> boo
 }
 
 
-FileExists :: inline (pchFile: *char) -> bool {
+RemoteStorageFileExists :: inline (pchFile: *char) -> bool {
     return SteamAPI_ISteamRemoteStorage_FileExists(steam_remote_storage, pchFile);
 }
 
@@ -214,7 +223,10 @@ UGCDownload :: (hContent: UGCHandle_t, unPriority: uint32, code: Code) -> SteamA
         RegisterCallResult(
             call_result_id,
             (result: RemoteStorageDownloadUGCResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -268,7 +280,10 @@ PublishWorkshopFile :: (pchFile: *char, pchPreviewFile: *char, nConsumerAppId: A
         RegisterCallResult(
             call_result_id,
             (result: RemoteStoragePublishFileProgress_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -332,7 +347,10 @@ CommitPublishedFileUpdate :: (updateHandle: PublishedFileUpdateHandle_t, code: C
         RegisterCallResult(
             call_result_id,
             (result: RemoteStorageUpdatePublishedFileResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -361,7 +379,10 @@ GetPublishedFileDetails :: (unPublishedFileId: PublishedFileId_t, unMaxSecondsOl
         RegisterCallResult(
             call_result_id,
             (result: RemoteStorageGetPublishedFileDetailsResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -390,7 +411,10 @@ DeletePublishedFile :: (unPublishedFileId: PublishedFileId_t, code: Code) -> Ste
         RegisterCallResult(
             call_result_id,
             (result: RemoteStorageDeletePublishedFileResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -419,7 +443,10 @@ EnumerateUserPublishedFiles :: (unStartIndex: uint32, code: Code) -> SteamAPICal
         RegisterCallResult(
             call_result_id,
             (result: RemoteStorageEnumerateUserPublishedFilesResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -448,7 +475,10 @@ SubscribePublishedFile :: (unPublishedFileId: PublishedFileId_t, code: Code) -> 
         RegisterCallResult(
             call_result_id,
             (result: RemoteStorageSubscribePublishedFileResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -477,7 +507,10 @@ EnumerateUserSubscribedFiles :: (unStartIndex: uint32, code: Code) -> SteamAPICa
         RegisterCallResult(
             call_result_id,
             (result: RemoteStorageEnumerateUserSubscribedFilesResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -506,7 +539,10 @@ UnsubscribePublishedFile :: (unPublishedFileId: PublishedFileId_t, code: Code) -
         RegisterCallResult(
             call_result_id,
             (result: RemoteStorageUnsubscribePublishedFileResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -540,7 +576,10 @@ GetPublishedItemVoteDetails :: (unPublishedFileId: PublishedFileId_t, code: Code
         RegisterCallResult(
             call_result_id,
             (result: RemoteStorageGetPublishedItemVoteDetailsResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -569,7 +608,10 @@ UpdateUserPublishedItemVote :: (unPublishedFileId: PublishedFileId_t, bVoteUp: b
         RegisterCallResult(
             call_result_id,
             (result: RemoteStorageUpdateUserPublishedItemVoteResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -598,7 +640,10 @@ GetUserPublishedItemVoteDetails :: (unPublishedFileId: PublishedFileId_t, code: 
         RegisterCallResult(
             call_result_id,
             (result: RemoteStorageGetPublishedItemVoteDetailsResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -627,7 +672,10 @@ EnumerateUserSharedWorkshopFiles :: (steamId: uint64_steamid, unStartIndex: uint
         RegisterCallResult(
             call_result_id,
             (result: RemoteStorageEnumerateUserPublishedFilesResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -656,7 +704,10 @@ PublishVideo :: (eVideoProvider: EWorkshopVideoProvider, pchVideoAccount: *char,
         RegisterCallResult(
             call_result_id,
             (result: RemoteStoragePublishFileProgress_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -685,7 +736,10 @@ SetUserPublishedFileAction :: (unPublishedFileId: PublishedFileId_t, eAction: EW
         RegisterCallResult(
             call_result_id,
             (result: RemoteStorageSetUserPublishedFileActionResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -714,7 +768,10 @@ EnumeratePublishedFilesByUserAction :: (eAction: EWorkshopFileAction, unStartInd
         RegisterCallResult(
             call_result_id,
             (result: RemoteStorageEnumeratePublishedFilesByUserActionResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -743,7 +800,10 @@ EnumeratePublishedWorkshopFiles :: (eEnumerationType: EWorkshopEnumerationType, 
         RegisterCallResult(
             call_result_id,
             (result: RemoteStorageEnumerateWorkshopFilesResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -772,9 +832,32 @@ UGCDownloadToLocation :: (hContent: UGCHandle_t, pchLocation: *char, unPriority:
         RegisterCallResult(
             call_result_id,
             (result: RemoteStorageDownloadUGCResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
     return call_result_id;
+}
+
+
+GetLocalFileChangeCount :: inline () -> int32 {
+    return SteamAPI_ISteamRemoteStorage_GetLocalFileChangeCount(steam_remote_storage);
+}
+
+
+GetLocalFileChange :: inline (iFile: s32, pEChangeType: *ERemoteStorageLocalFileChange, pEFilePathType: *ERemoteStorageFilePathType) -> string {
+    return to_string(SteamAPI_ISteamRemoteStorage_GetLocalFileChange(steam_remote_storage, iFile, pEChangeType, pEFilePathType));
+}
+
+
+BeginFileWriteBatch :: inline () -> bool {
+    return SteamAPI_ISteamRemoteStorage_BeginFileWriteBatch(steam_remote_storage);
+}
+
+
+EndFileWriteBatch :: inline () -> bool {
+    return SteamAPI_ISteamRemoteStorage_EndFileWriteBatch(steam_remote_storage);
 }

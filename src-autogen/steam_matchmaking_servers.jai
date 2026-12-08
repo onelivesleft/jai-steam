@@ -81,6 +81,11 @@ ServerRules :: inline (unIP: uint32, usPort: uint16, pRequestServersResponse: *I
 }
 
 
+ServerFriends :: inline (unIP: uint32, usPort: uint16, pRequestServersResponse: *ISteamMatchmakingServerFriendsResponse) -> HServerQuery {
+    return SteamAPI_ISteamMatchmakingServers_ServerFriends(steam_matchmaking_servers, unIP, usPort, pRequestServersResponse);
+}
+
+
 CancelServerQuery :: inline (hServerQuery: HServerQuery) {
     SteamAPI_ISteamMatchmakingServers_CancelServerQuery(steam_matchmaking_servers, hServerQuery);
 }

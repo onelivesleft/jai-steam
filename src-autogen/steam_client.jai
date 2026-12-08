@@ -61,8 +61,8 @@ GetISteamMatchmakingServers :: inline (hSteamUser: HSteamUser, hSteamPipe: HStea
 }
 
 
-GetISteamGenericInterface :: inline (hSteamUser: HSteamUser, hSteamPipe: HSteamPipe, pchVersion: *char) {
-    SteamAPI_ISteamClient_GetISteamGenericInterface(steam_client, hSteamUser, hSteamPipe, pchVersion);
+GetISteamGenericInterface :: inline (hSteamUser: HSteamUser, hSteamPipe: HSteamPipe, pchVersion: *char) -> *void {
+    return SteamAPI_ISteamClient_GetISteamGenericInterface(steam_client, hSteamUser, hSteamPipe, pchVersion);
 }
 
 
@@ -96,11 +96,6 @@ GetISteamScreenshots :: inline (hSteamuser: HSteamUser, hSteamPipe: HSteamPipe, 
 }
 
 
-GetISteamGameSearch :: inline (hSteamuser: HSteamUser, hSteamPipe: HSteamPipe, pchVersion: *char) -> *ISteamGameSearch {
-    return SteamAPI_ISteamClient_GetISteamGameSearch(steam_client, hSteamuser, hSteamPipe, pchVersion);
-}
-
-
 BShutdownIfAllPipesClosed :: inline () -> bool {
     return SteamAPI_ISteamClient_BShutdownIfAllPipesClosed(steam_client);
 }
@@ -121,18 +116,8 @@ GetISteamUGC :: inline (hSteamUser: HSteamUser, hSteamPipe: HSteamPipe, pchVersi
 }
 
 
-GetISteamAppList :: inline (hSteamUser: HSteamUser, hSteamPipe: HSteamPipe, pchVersion: *char) -> *ISteamAppList {
-    return SteamAPI_ISteamClient_GetISteamAppList(steam_client, hSteamUser, hSteamPipe, pchVersion);
-}
-
-
 GetISteamMusic :: inline (hSteamuser: HSteamUser, hSteamPipe: HSteamPipe, pchVersion: *char) -> *ISteamMusic {
     return SteamAPI_ISteamClient_GetISteamMusic(steam_client, hSteamuser, hSteamPipe, pchVersion);
-}
-
-
-GetISteamMusicRemote :: inline (hSteamuser: HSteamUser, hSteamPipe: HSteamPipe, pchVersion: *char) -> *ISteamMusicRemote {
-    return SteamAPI_ISteamClient_GetISteamMusicRemote(steam_client, hSteamuser, hSteamPipe, pchVersion);
 }
 
 

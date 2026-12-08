@@ -6,14 +6,9 @@ EFailureType :: enum s32 {
     k_EFailurePipeFail :: 1;
 }
 
-PlayerAcceptState_t :: enum s32 {
-    k_EStateUnknown :: 0;
-    k_EStatePlayerAccepted :: 1;
-    k_EStatePlayerDeclined :: 2;
-}
-
 SteamServersConnected_t :: struct {
     k_iCallback : s32 : 101;
+    _padding : u8;
 }
 
 SteamServerConnectFailure_t :: struct {
@@ -70,21 +65,22 @@ IPCFailure_t :: struct {
 
 LicensesUpdated_t :: struct {
     k_iCallback : s32 : 125;
+    _padding : u8;
 }
 
 ValidateAuthTicketResponse_t :: struct {
     k_iCallback : s32 : 143;
     union {
-        m_SteamID : CSteamID;
-        SteamID : CSteamID;
+        m_SteamID : CSteamID #align 1;
+        SteamID : CSteamID #align 1;
     }
     union {
         m_eAuthSessionResponse : EAuthSessionResponse;
         AuthSessionResponse : EAuthSessionResponse;
     }
     union {
-        m_OwnerSteamID : CSteamID;
-        OwnerSteamID : CSteamID;
+        m_OwnerSteamID : CSteamID #align 1;
+        OwnerSteamID : CSteamID #align 1;
     }
 }
 
@@ -95,8 +91,8 @@ MicroTxnAuthorizationResponse_t :: struct {
         AppID : uint32;
     }
     union {
-        m_ulOrderID : uint64;
-        OrderID : uint64;
+        m_ulOrderID : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        OrderID : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_bAuthorized : uint8;
@@ -127,16 +123,16 @@ GetAuthSessionTicketResponse_t :: struct {
 GameWebCallback_t :: struct {
     k_iCallback : s32 : 164;
     union {
-        m_szURL : [256] char ;
-        URL : [256] char ;
+        m_szURL : [256]char;
+        URL : [256]char;
     }
 }
 
 StoreAuthURLResponse_t :: struct {
     k_iCallback : s32 : 165;
     union {
-        m_szURL : [512] char ;
-        URL : [512] char ;
+        m_szURL : [512]char;
+        URL : [512]char;
     }
 }
 
@@ -191,11 +187,31 @@ DurationControl_t :: struct {
     }
 }
 
+GetTicketForWebApiResponse_t :: struct {
+    k_iCallback : s32 : 168;
+    union {
+        m_hAuthTicket : HAuthTicket;
+        AuthTicket : HAuthTicket;
+    }
+    union {
+        m_eResult : EResult;
+        Result : EResult;
+    }
+    union {
+        m_cubTicket : s32;
+        Ticket : s32;
+    }
+    union {
+        m_rgubTicket : [2560]uint8;
+        RgubTicket : [2560]uint8;
+    }
+}
+
 PersonaStateChange_t :: struct {
     k_iCallback : s32 : 304;
     union {
-        m_ulSteamID : uint64;
-        SteamID : uint64;
+        m_ulSteamID : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        SteamID : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_nChangeFlags : s32;
@@ -209,37 +225,49 @@ GameOverlayActivated_t :: struct {
         m_bActive : uint8;
         Active : uint8;
     }
+    union {
+        m_bUserInitiated : bool;
+        UserInitiated : bool;
+    }
+    union {
+        m_nAppID : AppId_t;
+        AppID : AppId_t;
+    }
+    union {
+        m_dwOverlayPID : uint32;
+        OverlayPID : uint32;
+    }
 }
 
 GameServerChangeRequested_t :: struct {
     k_iCallback : s32 : 332;
     union {
-        m_rgchServer : [64] char ;
-        RgchServer : [64] char ;
+        m_rgchServer : [64]char;
+        RgchServer : [64]char;
     }
     union {
-        m_rgchPassword : [64] char ;
-        RgchPassword : [64] char ;
+        m_rgchPassword : [64]char;
+        RgchPassword : [64]char;
     }
 }
 
 GameLobbyJoinRequested_t :: struct {
     k_iCallback : s32 : 333;
     union {
-        m_steamIDLobby : CSteamID;
-        SteamIDLobby : CSteamID;
+        m_steamIDLobby : CSteamID #align 1;
+        SteamIDLobby : CSteamID #align 1;
     }
     union {
-        m_steamIDFriend : CSteamID;
-        SteamIDFriend : CSteamID;
+        m_steamIDFriend : CSteamID #align 1;
+        SteamIDFriend : CSteamID #align 1;
     }
 }
 
 AvatarImageLoaded_t :: struct {
     k_iCallback : s32 : 334;
     union {
-        m_steamID : CSteamID;
-        SteamID : CSteamID;
+        m_steamID : CSteamID #align 1;
+        SteamID : CSteamID #align 1;
     }
     union {
         m_iImage : s32;
@@ -258,8 +286,8 @@ AvatarImageLoaded_t :: struct {
 ClanOfficerListResponse_t :: struct {
     k_iCallback : s32 : 335;
     union {
-        m_steamIDClan : CSteamID;
-        SteamIDClan : CSteamID;
+        m_steamIDClan : CSteamID #align 1;
+        SteamIDClan : CSteamID #align 1;
     }
     union {
         m_cOfficers : s32;
@@ -274,8 +302,8 @@ ClanOfficerListResponse_t :: struct {
 FriendRichPresenceUpdate_t :: struct {
     k_iCallback : s32 : 336;
     union {
-        m_steamIDFriend : CSteamID;
-        SteamIDFriend : CSteamID;
+        m_steamIDFriend : CSteamID #align 1;
+        SteamIDFriend : CSteamID #align 1;
     }
     union {
         m_nAppID : AppId_t;
@@ -286,24 +314,24 @@ FriendRichPresenceUpdate_t :: struct {
 GameRichPresenceJoinRequested_t :: struct {
     k_iCallback : s32 : 337;
     union {
-        m_steamIDFriend : CSteamID;
-        SteamIDFriend : CSteamID;
+        m_steamIDFriend : CSteamID #align 1;
+        SteamIDFriend : CSteamID #align 1;
     }
     union {
-        m_rgchConnect : [256] char ;
-        RgchConnect : [256] char ;
+        m_rgchConnect : [256]char;
+        RgchConnect : [256]char;
     }
 }
 
 GameConnectedClanChatMsg_t :: struct {
     k_iCallback : s32 : 338;
     union {
-        m_steamIDClanChat : CSteamID;
-        SteamIDClanChat : CSteamID;
+        m_steamIDClanChat : CSteamID #align 1;
+        SteamIDClanChat : CSteamID #align 1;
     }
     union {
-        m_steamIDUser : CSteamID;
-        SteamIDUser : CSteamID;
+        m_steamIDUser : CSteamID #align 1;
+        SteamIDUser : CSteamID #align 1;
     }
     union {
         m_iMessageID : s32;
@@ -314,24 +342,24 @@ GameConnectedClanChatMsg_t :: struct {
 GameConnectedChatJoin_t :: struct {
     k_iCallback : s32 : 339;
     union {
-        m_steamIDClanChat : CSteamID;
-        SteamIDClanChat : CSteamID;
+        m_steamIDClanChat : CSteamID #align 1;
+        SteamIDClanChat : CSteamID #align 1;
     }
     union {
-        m_steamIDUser : CSteamID;
-        SteamIDUser : CSteamID;
+        m_steamIDUser : CSteamID #align 1;
+        SteamIDUser : CSteamID #align 1;
     }
 }
 
 GameConnectedChatLeave_t :: struct {
     k_iCallback : s32 : 340;
     union {
-        m_steamIDClanChat : CSteamID;
-        SteamIDClanChat : CSteamID;
+        m_steamIDClanChat : CSteamID #align 1;
+        SteamIDClanChat : CSteamID #align 1;
     }
     union {
-        m_steamIDUser : CSteamID;
-        SteamIDUser : CSteamID;
+        m_steamIDUser : CSteamID #align 1;
+        SteamIDUser : CSteamID #align 1;
     }
     union {
         m_bKicked : bool;
@@ -354,8 +382,8 @@ DownloadClanActivityCountsResult_t :: struct {
 JoinClanChatRoomCompletionResult_t :: struct {
     k_iCallback : s32 : 342;
     union {
-        m_steamIDClanChat : CSteamID;
-        SteamIDClanChat : CSteamID;
+        m_steamIDClanChat : CSteamID #align 1;
+        SteamIDClanChat : CSteamID #align 1;
     }
     union {
         m_eChatRoomEnterResponse : EChatRoomEnterResponse;
@@ -366,8 +394,8 @@ JoinClanChatRoomCompletionResult_t :: struct {
 GameConnectedFriendChatMsg_t :: struct {
     k_iCallback : s32 : 343;
     union {
-        m_steamIDUser : CSteamID;
-        SteamIDUser : CSteamID;
+        m_steamIDUser : CSteamID #align 1;
+        SteamIDUser : CSteamID #align 1;
     }
     union {
         m_iMessageID : s32;
@@ -382,8 +410,8 @@ FriendsGetFollowerCount_t :: struct {
         Result : EResult;
     }
     union {
-        m_steamID : CSteamID;
-        SteamID : CSteamID;
+        m_steamID : CSteamID #align 1;
+        SteamID : CSteamID #align 1;
     }
     union {
         m_nCount : s32;
@@ -398,8 +426,8 @@ FriendsIsFollowing_t :: struct {
         Result : EResult;
     }
     union {
-        m_steamID : CSteamID;
-        SteamID : CSteamID;
+        m_steamID : CSteamID #align 1;
+        SteamID : CSteamID #align 1;
     }
     union {
         m_bIsFollowing : bool;
@@ -414,8 +442,8 @@ FriendsEnumerateFollowingList_t :: struct {
         Result : EResult;
     }
     union {
-        m_rgSteamID : [50] CSteamID ;
-        SteamID : [50] CSteamID ;
+        m_rgSteamID : [50]CSteamID #align 1;
+        SteamID : [50]CSteamID #align 1;
     }
     union {
         m_nResultsReturned : int32;
@@ -427,30 +455,63 @@ FriendsEnumerateFollowingList_t :: struct {
     }
 }
 
-SetPersonaNameResponse_t :: struct {
-    k_iCallback : s32 : 347;
-    union {
-        m_bSuccess : bool;
-        Success : bool;
-    }
-    union {
-        m_bLocalSuccess : bool;
-        LocalSuccess : bool;
-    }
-    m_result : EResult;
-}
-
 UnreadChatMessagesChanged_t :: struct {
     k_iCallback : s32 : 348;
+    _padding : u8;
 }
 
 OverlayBrowserProtocolNavigation_t :: struct {
     k_iCallback : s32 : 349;
-    rgchURI : [1024] char ;
+    rgchURI : [1024]char;
+}
+
+EquippedProfileItemsChanged_t :: struct {
+    k_iCallback : s32 : 350;
+    union {
+        m_steamID : CSteamID #align 1;
+        SteamID : CSteamID #align 1;
+    }
+}
+
+EquippedProfileItems_t :: struct {
+    k_iCallback : s32 : 351;
+    union {
+        m_eResult : EResult;
+        Result : EResult;
+    }
+    union {
+        m_steamID : CSteamID #align 1;
+        SteamID : CSteamID #align 1;
+    }
+    union {
+        m_bHasAnimatedAvatar : bool;
+        HasAnimatedAvatar : bool;
+    }
+    union {
+        m_bHasAvatarFrame : bool;
+        HasAvatarFrame : bool;
+    }
+    union {
+        m_bHasProfileModifier : bool;
+        HasProfileModifier : bool;
+    }
+    union {
+        m_bHasProfileBackground : bool;
+        HasProfileBackground : bool;
+    }
+    union {
+        m_bHasMiniProfileBackground : bool;
+        HasMiniProfileBackground : bool;
+    }
+    union {
+        m_bFromCache : bool;
+        FromCache : bool;
+    }
 }
 
 IPCountry_t :: struct {
     k_iCallback : s32 : 701;
+    _padding : u8;
 }
 
 LowBatteryPower_t :: struct {
@@ -464,8 +525,8 @@ LowBatteryPower_t :: struct {
 SteamAPICallCompleted_t :: struct {
     k_iCallback : s32 : 703;
     union {
-        m_hAsyncCall : SteamAPICall_t;
-        AsyncCall : SteamAPICall_t;
+        m_hAsyncCall : SteamAPICall_t #align STEAM_CALLBACK_ALIGNMENT;
+        AsyncCall : SteamAPICall_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_iCallback : s32;
@@ -479,6 +540,7 @@ SteamAPICallCompleted_t :: struct {
 
 SteamShutdown_t :: struct {
     k_iCallback : s32 : 704;
+    _padding : u8;
 }
 
 CheckFileSignature_t :: struct {
@@ -498,6 +560,28 @@ GamepadTextInputDismissed_t :: struct {
     union {
         m_unSubmittedText : uint32;
         SubmittedText : uint32;
+    }
+    union {
+        m_unAppID : AppId_t;
+        AppID : AppId_t;
+    }
+}
+
+AppResumingFromSuspend_t :: struct {
+    k_iCallback : s32 : 736;
+    _padding : u8;
+}
+
+FloatingGamepadTextInputDismissed_t :: struct {
+    k_iCallback : s32 : 738;
+    _padding : u8;
+}
+
+FilterTextDictionaryChanged_t :: struct {
+    k_iCallback : s32 : 739;
+    union {
+        m_eLanguage : s32;
+        Language : s32;
     }
 }
 
@@ -536,24 +620,24 @@ FavoritesListChanged_t :: struct {
 LobbyInvite_t :: struct {
     k_iCallback : s32 : 503;
     union {
-        m_ulSteamIDUser : uint64;
-        SteamIDUser : uint64;
+        m_ulSteamIDUser : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        SteamIDUser : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
-        m_ulSteamIDLobby : uint64;
-        SteamIDLobby : uint64;
+        m_ulSteamIDLobby : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        SteamIDLobby : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
-        m_ulGameID : uint64;
-        GameID : uint64;
+        m_ulGameID : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        GameID : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
 }
 
 LobbyEnter_t :: struct {
     k_iCallback : s32 : 504;
     union {
-        m_ulSteamIDLobby : uint64;
-        SteamIDLobby : uint64;
+        m_ulSteamIDLobby : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        SteamIDLobby : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_rgfChatPermissions : uint32;
@@ -572,12 +656,12 @@ LobbyEnter_t :: struct {
 LobbyDataUpdate_t :: struct {
     k_iCallback : s32 : 505;
     union {
-        m_ulSteamIDLobby : uint64;
-        SteamIDLobby : uint64;
+        m_ulSteamIDLobby : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        SteamIDLobby : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
-        m_ulSteamIDMember : uint64;
-        SteamIDMember : uint64;
+        m_ulSteamIDMember : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        SteamIDMember : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_bSuccess : uint8;
@@ -588,16 +672,16 @@ LobbyDataUpdate_t :: struct {
 LobbyChatUpdate_t :: struct {
     k_iCallback : s32 : 506;
     union {
-        m_ulSteamIDLobby : uint64;
-        SteamIDLobby : uint64;
+        m_ulSteamIDLobby : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        SteamIDLobby : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
-        m_ulSteamIDUserChanged : uint64;
-        SteamIDUserChanged : uint64;
+        m_ulSteamIDUserChanged : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        SteamIDUserChanged : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
-        m_ulSteamIDMakingChange : uint64;
-        SteamIDMakingChange : uint64;
+        m_ulSteamIDMakingChange : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        SteamIDMakingChange : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_rgfChatMemberStateChange : uint32;
@@ -608,12 +692,12 @@ LobbyChatUpdate_t :: struct {
 LobbyChatMsg_t :: struct {
     k_iCallback : s32 : 507;
     union {
-        m_ulSteamIDLobby : uint64;
-        SteamIDLobby : uint64;
+        m_ulSteamIDLobby : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        SteamIDLobby : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
-        m_ulSteamIDUser : uint64;
-        SteamIDUser : uint64;
+        m_ulSteamIDUser : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        SteamIDUser : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_eChatEntryType : uint8;
@@ -628,12 +712,12 @@ LobbyChatMsg_t :: struct {
 LobbyGameCreated_t :: struct {
     k_iCallback : s32 : 509;
     union {
-        m_ulSteamIDLobby : uint64;
-        SteamIDLobby : uint64;
+        m_ulSteamIDLobby : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        SteamIDLobby : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
-        m_ulSteamIDGameServer : uint64;
-        SteamIDGameServer : uint64;
+        m_ulSteamIDGameServer : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        SteamIDGameServer : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_unIP : uint32;
@@ -656,12 +740,12 @@ LobbyMatchList_t :: struct {
 LobbyKicked_t :: struct {
     k_iCallback : s32 : 512;
     union {
-        m_ulSteamIDLobby : uint64;
-        SteamIDLobby : uint64;
+        m_ulSteamIDLobby : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        SteamIDLobby : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
-        m_ulSteamIDAdmin : uint64;
-        SteamIDAdmin : uint64;
+        m_ulSteamIDAdmin : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        SteamIDAdmin : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_bKickedDueToDisconnect : uint8;
@@ -676,20 +760,8 @@ LobbyCreated_t :: struct {
         Result : EResult;
     }
     union {
-        m_ulSteamIDLobby : uint64;
-        SteamIDLobby : uint64;
-    }
-}
-
-PSNGameBootInviteResult_t :: struct {
-    k_iCallback : s32 : 515;
-    union {
-        m_bGameBootInviteExists : bool;
-        GameBootInviteExists : bool;
-    }
-    union {
-        m_steamIDLobby : CSteamID;
-        SteamIDLobby : CSteamID;
+        m_ulSteamIDLobby : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        SteamIDLobby : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
 }
 
@@ -701,153 +773,6 @@ FavoritesListAccountsUpdated_t :: struct {
     }
 }
 
-SearchForGameProgressCallback_t :: struct {
-    k_iCallback : s32 : 5201;
-    union {
-        m_ullSearchID : uint64;
-        SearchID : uint64;
-    }
-    union {
-        m_eResult : EResult;
-        Result : EResult;
-    }
-    union {
-        m_lobbyID : CSteamID;
-        LobbyID : CSteamID;
-    }
-    union {
-        m_steamIDEndedSearch : CSteamID;
-        SteamIDEndedSearch : CSteamID;
-    }
-    union {
-        m_nSecondsRemainingEstimate : int32;
-        SecondsRemainingEstimate : int32;
-    }
-    union {
-        m_cPlayersSearching : int32;
-        PlayersSearching : int32;
-    }
-}
-
-SearchForGameResultCallback_t :: struct {
-    k_iCallback : s32 : 5202;
-    union {
-        m_ullSearchID : uint64;
-        SearchID : uint64;
-    }
-    union {
-        m_eResult : EResult;
-        Result : EResult;
-    }
-    union {
-        m_nCountPlayersInGame : int32;
-        CountPlayersInGame : int32;
-    }
-    union {
-        m_nCountAcceptedGame : int32;
-        CountAcceptedGame : int32;
-    }
-    union {
-        m_steamIDHost : CSteamID;
-        SteamIDHost : CSteamID;
-    }
-    union {
-        m_bFinalCallback : bool;
-        FinalCallback : bool;
-    }
-}
-
-RequestPlayersForGameProgressCallback_t :: struct {
-    k_iCallback : s32 : 5211;
-    union {
-        m_eResult : EResult;
-        Result : EResult;
-    }
-    union {
-        m_ullSearchID : uint64;
-        SearchID : uint64;
-    }
-}
-
-RequestPlayersForGameResultCallback_t :: struct {
-    k_iCallback : s32 : 5212;
-    union {
-        m_eResult : EResult;
-        Result : EResult;
-    }
-    union {
-        m_ullSearchID : uint64;
-        SearchID : uint64;
-    }
-    union {
-        m_SteamIDPlayerFound : CSteamID;
-        SteamIDPlayerFound : CSteamID;
-    }
-    union {
-        m_SteamIDLobby : CSteamID;
-        SteamIDLobby : CSteamID;
-    }
-    union {
-        m_ePlayerAcceptState : PlayerAcceptState_t;
-        PlayerAcceptState : PlayerAcceptState_t;
-    }
-    union {
-        m_nPlayerIndex : int32;
-        PlayerIndex : int32;
-    }
-    union {
-        m_nTotalPlayersFound : int32;
-        TotalPlayersFound : int32;
-    }
-    union {
-        m_nTotalPlayersAcceptedGame : int32;
-        TotalPlayersAcceptedGame : int32;
-    }
-    union {
-        m_nSuggestedTeamIndex : int32;
-        SuggestedTeamIndex : int32;
-    }
-    union {
-        m_ullUniqueGameID : uint64;
-        UniqueGameID : uint64;
-    }
-}
-
-RequestPlayersForGameFinalResultCallback_t :: struct {
-    k_iCallback : s32 : 5213;
-    union {
-        m_eResult : EResult;
-        Result : EResult;
-    }
-    union {
-        m_ullSearchID : uint64;
-        SearchID : uint64;
-    }
-    union {
-        m_ullUniqueGameID : uint64;
-        UniqueGameID : uint64;
-    }
-}
-
-SubmitPlayerResultResultCallback_t :: struct {
-    k_iCallback : s32 : 5214;
-    union {
-        m_eResult : EResult;
-        Result : EResult;
-    }
-    ullUniqueGameID : uint64;
-    steamIDPlayer : CSteamID;
-}
-
-EndGameResultCallback_t :: struct {
-    k_iCallback : s32 : 5215;
-    union {
-        m_eResult : EResult;
-        Result : EResult;
-    }
-    ullUniqueGameID : uint64;
-}
-
 JoinPartyCallback_t :: struct {
     k_iCallback : s32 : 5301;
     union {
@@ -855,16 +780,16 @@ JoinPartyCallback_t :: struct {
         Result : EResult;
     }
     union {
-        m_ulBeaconID : PartyBeaconID_t;
-        BeaconID : PartyBeaconID_t;
+        m_ulBeaconID : PartyBeaconID_t #align STEAM_CALLBACK_ALIGNMENT;
+        BeaconID : PartyBeaconID_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
-        m_SteamIDBeaconOwner : CSteamID;
-        SteamIDBeaconOwner : CSteamID;
+        m_SteamIDBeaconOwner : CSteamID #align 1;
+        SteamIDBeaconOwner : CSteamID #align 1;
     }
     union {
-        m_rgchConnectString : [256] char ;
-        RgchConnectString : [256] char ;
+        m_rgchConnectString : [256]char;
+        RgchConnectString : [256]char;
     }
 }
 
@@ -875,20 +800,20 @@ CreateBeaconCallback_t :: struct {
         Result : EResult;
     }
     union {
-        m_ulBeaconID : PartyBeaconID_t;
-        BeaconID : PartyBeaconID_t;
+        m_ulBeaconID : PartyBeaconID_t #align STEAM_CALLBACK_ALIGNMENT;
+        BeaconID : PartyBeaconID_t #align STEAM_CALLBACK_ALIGNMENT;
     }
 }
 
 ReservationNotificationCallback_t :: struct {
     k_iCallback : s32 : 5303;
     union {
-        m_ulBeaconID : PartyBeaconID_t;
-        BeaconID : PartyBeaconID_t;
+        m_ulBeaconID : PartyBeaconID_t #align STEAM_CALLBACK_ALIGNMENT;
+        BeaconID : PartyBeaconID_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
-        m_steamIDJoiner : CSteamID;
-        SteamIDJoiner : CSteamID;
+        m_steamIDJoiner : CSteamID #align 1;
+        SteamIDJoiner : CSteamID #align 1;
     }
 }
 
@@ -902,78 +827,12 @@ ChangeNumOpenSlotsCallback_t :: struct {
 
 AvailableBeaconLocationsUpdated_t :: struct {
     k_iCallback : s32 : 5305;
+    _padding : u8;
 }
 
 ActiveBeaconsUpdated_t :: struct {
     k_iCallback : s32 : 5306;
-}
-
-RemoteStorageAppSyncedClient_t :: struct {
-    k_iCallback : s32 : 1301;
-    union {
-        m_nAppID : AppId_t;
-        AppID : AppId_t;
-    }
-    union {
-        m_eResult : EResult;
-        Result : EResult;
-    }
-    union {
-        m_unNumDownloads : s32;
-        NumDownloads : s32;
-    }
-}
-
-RemoteStorageAppSyncedServer_t :: struct {
-    k_iCallback : s32 : 1302;
-    union {
-        m_nAppID : AppId_t;
-        AppID : AppId_t;
-    }
-    union {
-        m_eResult : EResult;
-        Result : EResult;
-    }
-    union {
-        m_unNumUploads : s32;
-        NumUploads : s32;
-    }
-}
-
-RemoteStorageAppSyncProgress_t :: struct {
-    k_iCallback : s32 : 1303;
-    union {
-        m_rgchCurrentFile : [260] char ;
-        RgchCurrentFile : [260] char ;
-    }
-    union {
-        m_nAppID : AppId_t;
-        AppID : AppId_t;
-    }
-    union {
-        m_uBytesTransferredThisChunk : uint32;
-        BytesTransferredThisChunk : uint32;
-    }
-    union {
-        m_dAppPercentComplete : double;
-        AppPercentComplete : double;
-    }
-    union {
-        m_bUploading : bool;
-        Uploading : bool;
-    }
-}
-
-RemoteStorageAppSyncStatusCheck_t :: struct {
-    k_iCallback : s32 : 1305;
-    union {
-        m_nAppID : AppId_t;
-        AppID : AppId_t;
-    }
-    union {
-        m_eResult : EResult;
-        Result : EResult;
-    }
+    _padding : u8;
 }
 
 RemoteStorageFileShareResult_t :: struct {
@@ -983,12 +842,12 @@ RemoteStorageFileShareResult_t :: struct {
         Result : EResult;
     }
     union {
-        m_hFile : UGCHandle_t;
-        File : UGCHandle_t;
+        m_hFile : UGCHandle_t #align STEAM_CALLBACK_ALIGNMENT;
+        File : UGCHandle_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
-        m_rgchFilename : [260] char ;
-        RgchFilename : [260] char ;
+        m_rgchFilename : [260]char;
+        RgchFilename : [260]char;
     }
 }
 
@@ -999,8 +858,8 @@ RemoteStoragePublishFileResult_t :: struct {
         Result : EResult;
     }
     union {
-        m_nPublishedFileId : PublishedFileId_t;
-        PublishedFileId : PublishedFileId_t;
+        m_nPublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
+        PublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_bUserNeedsToAcceptWorkshopLegalAgreement : bool;
@@ -1015,8 +874,8 @@ RemoteStorageDeletePublishedFileResult_t :: struct {
         Result : EResult;
     }
     union {
-        m_nPublishedFileId : PublishedFileId_t;
-        PublishedFileId : PublishedFileId_t;
+        m_nPublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
+        PublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
     }
 }
 
@@ -1035,8 +894,8 @@ RemoteStorageEnumerateUserPublishedFilesResult_t :: struct {
         TotalResultCount : int32;
     }
     union {
-        m_rgPublishedFileId : [50] PublishedFileId_t ;
-        PublishedFileId : [50] PublishedFileId_t ;
+        m_rgPublishedFileId : [50]PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
+        PublishedFileId : [50]PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
     }
 }
 
@@ -1047,8 +906,8 @@ RemoteStorageSubscribePublishedFileResult_t :: struct {
         Result : EResult;
     }
     union {
-        m_nPublishedFileId : PublishedFileId_t;
-        PublishedFileId : PublishedFileId_t;
+        m_nPublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
+        PublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
     }
 }
 
@@ -1067,12 +926,12 @@ RemoteStorageEnumerateUserSubscribedFilesResult_t :: struct {
         TotalResultCount : int32;
     }
     union {
-        m_rgPublishedFileId : [50] PublishedFileId_t ;
-        PublishedFileId : [50] PublishedFileId_t ;
+        m_rgPublishedFileId : [50]PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
+        PublishedFileId : [50]PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
-        m_rgRTimeSubscribed : [50] uint32 ;
-        RTimeSubscribed : [50] uint32 ;
+        m_rgRTimeSubscribed : [50]uint32;
+        RTimeSubscribed : [50]uint32;
     }
 }
 
@@ -1083,8 +942,8 @@ RemoteStorageUnsubscribePublishedFileResult_t :: struct {
         Result : EResult;
     }
     union {
-        m_nPublishedFileId : PublishedFileId_t;
-        PublishedFileId : PublishedFileId_t;
+        m_nPublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
+        PublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
     }
 }
 
@@ -1095,8 +954,8 @@ RemoteStorageUpdatePublishedFileResult_t :: struct {
         Result : EResult;
     }
     union {
-        m_nPublishedFileId : PublishedFileId_t;
-        PublishedFileId : PublishedFileId_t;
+        m_nPublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
+        PublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_bUserNeedsToAcceptWorkshopLegalAgreement : bool;
@@ -1111,8 +970,8 @@ RemoteStorageDownloadUGCResult_t :: struct {
         Result : EResult;
     }
     union {
-        m_hFile : UGCHandle_t;
-        File : UGCHandle_t;
+        m_hFile : UGCHandle_t #align STEAM_CALLBACK_ALIGNMENT;
+        File : UGCHandle_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_nAppID : AppId_t;
@@ -1123,12 +982,12 @@ RemoteStorageDownloadUGCResult_t :: struct {
         SizeInBytes : int32;
     }
     union {
-        m_pchFileName : [260] char ;
-        FileName : [260] char ;
+        m_pchFileName : [260]char;
+        FileName : [260]char;
     }
     union {
-        m_ulSteamIDOwner : uint64;
-        SteamIDOwner : uint64;
+        m_ulSteamIDOwner : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        SteamIDOwner : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
 }
 
@@ -1139,8 +998,8 @@ RemoteStorageGetPublishedFileDetailsResult_t :: struct {
         Result : EResult;
     }
     union {
-        m_nPublishedFileId : PublishedFileId_t;
-        PublishedFileId : PublishedFileId_t;
+        m_nPublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
+        PublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_nCreatorAppID : AppId_t;
@@ -1151,24 +1010,24 @@ RemoteStorageGetPublishedFileDetailsResult_t :: struct {
         ConsumerAppID : AppId_t;
     }
     union {
-        m_rgchTitle : [129] char ;
-        RgchTitle : [129] char ;
+        m_rgchTitle : [129]char;
+        RgchTitle : [129]char;
     }
     union {
-        m_rgchDescription : [8000] char ;
-        RgchDescription : [8000] char ;
+        m_rgchDescription : [8000]char;
+        RgchDescription : [8000]char;
     }
     union {
-        m_hFile : UGCHandle_t;
-        File : UGCHandle_t;
+        m_hFile : UGCHandle_t #align STEAM_CALLBACK_ALIGNMENT;
+        File : UGCHandle_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
-        m_hPreviewFile : UGCHandle_t;
-        PreviewFile : UGCHandle_t;
+        m_hPreviewFile : UGCHandle_t #align STEAM_CALLBACK_ALIGNMENT;
+        PreviewFile : UGCHandle_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
-        m_ulSteamIDOwner : uint64;
-        SteamIDOwner : uint64;
+        m_ulSteamIDOwner : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        SteamIDOwner : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_rtimeCreated : uint32;
@@ -1187,16 +1046,16 @@ RemoteStorageGetPublishedFileDetailsResult_t :: struct {
         Banned : bool;
     }
     union {
-        m_rgchTags : [1025] char ;
-        RgchTags : [1025] char ;
+        m_rgchTags : [1025]char;
+        RgchTags : [1025]char;
     }
     union {
         m_bTagsTruncated : bool;
         TagsTruncated : bool;
     }
     union {
-        m_pchFileName : [260] char ;
-        FileName : [260] char ;
+        m_pchFileName : [260]char;
+        FileName : [260]char;
     }
     union {
         m_nFileSize : int32;
@@ -1207,8 +1066,8 @@ RemoteStorageGetPublishedFileDetailsResult_t :: struct {
         PreviewFileSize : int32;
     }
     union {
-        m_rgchURL : [256] char ;
-        RgchURL : [256] char ;
+        m_rgchURL : [256]char;
+        RgchURL : [256]char;
     }
     union {
         m_eFileType : EWorkshopFileType;
@@ -1235,12 +1094,12 @@ RemoteStorageEnumerateWorkshopFilesResult_t :: struct {
         TotalResultCount : int32;
     }
     union {
-        m_rgPublishedFileId : [50] PublishedFileId_t ;
-        PublishedFileId : [50] PublishedFileId_t ;
+        m_rgPublishedFileId : [50]PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
+        PublishedFileId : [50]PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
-        m_rgScore : [50] float ;
-        Score : [50] float ;
+        m_rgScore : [50]float;
+        Score : [50]float;
     }
     union {
         m_nAppId : AppId_t;
@@ -1259,8 +1118,8 @@ RemoteStorageGetPublishedItemVoteDetailsResult_t :: struct {
         Result : EResult;
     }
     union {
-        m_unPublishedFileId : PublishedFileId_t;
-        PublishedFileId : PublishedFileId_t;
+        m_unPublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
+        PublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_nVotesFor : int32;
@@ -1283,8 +1142,8 @@ RemoteStorageGetPublishedItemVoteDetailsResult_t :: struct {
 RemoteStoragePublishedFileSubscribed_t :: struct {
     k_iCallback : s32 : 1321;
     union {
-        m_nPublishedFileId : PublishedFileId_t;
-        PublishedFileId : PublishedFileId_t;
+        m_nPublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
+        PublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_nAppID : AppId_t;
@@ -1295,8 +1154,8 @@ RemoteStoragePublishedFileSubscribed_t :: struct {
 RemoteStoragePublishedFileUnsubscribed_t :: struct {
     k_iCallback : s32 : 1322;
     union {
-        m_nPublishedFileId : PublishedFileId_t;
-        PublishedFileId : PublishedFileId_t;
+        m_nPublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
+        PublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_nAppID : AppId_t;
@@ -1307,8 +1166,8 @@ RemoteStoragePublishedFileUnsubscribed_t :: struct {
 RemoteStoragePublishedFileDeleted_t :: struct {
     k_iCallback : s32 : 1323;
     union {
-        m_nPublishedFileId : PublishedFileId_t;
-        PublishedFileId : PublishedFileId_t;
+        m_nPublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
+        PublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_nAppID : AppId_t;
@@ -1323,8 +1182,8 @@ RemoteStorageUpdateUserPublishedItemVoteResult_t :: struct {
         Result : EResult;
     }
     union {
-        m_nPublishedFileId : PublishedFileId_t;
-        PublishedFileId : PublishedFileId_t;
+        m_nPublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
+        PublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
     }
 }
 
@@ -1335,8 +1194,8 @@ RemoteStorageUserVoteDetails_t :: struct {
         Result : EResult;
     }
     union {
-        m_nPublishedFileId : PublishedFileId_t;
-        PublishedFileId : PublishedFileId_t;
+        m_nPublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
+        PublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_eVote : EWorkshopVote;
@@ -1359,8 +1218,8 @@ RemoteStorageEnumerateUserSharedWorkshopFilesResult_t :: struct {
         TotalResultCount : int32;
     }
     union {
-        m_rgPublishedFileId : [50] PublishedFileId_t ;
-        PublishedFileId : [50] PublishedFileId_t ;
+        m_rgPublishedFileId : [50]PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
+        PublishedFileId : [50]PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
     }
 }
 
@@ -1371,8 +1230,8 @@ RemoteStorageSetUserPublishedFileActionResult_t :: struct {
         Result : EResult;
     }
     union {
-        m_nPublishedFileId : PublishedFileId_t;
-        PublishedFileId : PublishedFileId_t;
+        m_nPublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
+        PublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_eAction : EWorkshopFileAction;
@@ -1399,20 +1258,20 @@ RemoteStorageEnumeratePublishedFilesByUserActionResult_t :: struct {
         TotalResultCount : int32;
     }
     union {
-        m_rgPublishedFileId : [50] PublishedFileId_t ;
-        PublishedFileId : [50] PublishedFileId_t ;
+        m_rgPublishedFileId : [50]PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
+        PublishedFileId : [50]PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
-        m_rgRTimeUpdated : [50] uint32 ;
-        RTimeUpdated : [50] uint32 ;
+        m_rgRTimeUpdated : [50]uint32;
+        RTimeUpdated : [50]uint32;
     }
 }
 
 RemoteStoragePublishFileProgress_t :: struct {
     k_iCallback : s32 : 1329;
     union {
-        m_dPercentFile : double;
-        PercentFile : double;
+        m_dPercentFile : double #align STEAM_CALLBACK_ALIGNMENT;
+        PercentFile : double #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_bPreview : bool;
@@ -1423,16 +1282,16 @@ RemoteStoragePublishFileProgress_t :: struct {
 RemoteStoragePublishedFileUpdated_t :: struct {
     k_iCallback : s32 : 1330;
     union {
-        m_nPublishedFileId : PublishedFileId_t;
-        PublishedFileId : PublishedFileId_t;
+        m_nPublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
+        PublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_nAppID : AppId_t;
         AppID : AppId_t;
     }
     union {
-        m_ulUnused : uint64;
-        Unused : uint64;
+        m_ulUnused : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        Unused : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
 }
 
@@ -1447,8 +1306,8 @@ RemoteStorageFileWriteAsyncComplete_t :: struct {
 RemoteStorageFileReadAsyncComplete_t :: struct {
     k_iCallback : s32 : 1332;
     union {
-        m_hFileReadAsync : SteamAPICall_t;
-        FileReadAsync : SteamAPICall_t;
+        m_hFileReadAsync : SteamAPICall_t #align STEAM_CALLBACK_ALIGNMENT;
+        FileReadAsync : SteamAPICall_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_eResult : EResult;
@@ -1464,27 +1323,32 @@ RemoteStorageFileReadAsyncComplete_t :: struct {
     }
 }
 
+RemoteStorageLocalFileChange_t :: struct {
+    k_iCallback : s32 : 1333;
+    _padding : u8;
+}
+
 UserStatsReceived_t :: struct {
     k_iCallback : s32 : 1101;
     union {
-        m_nGameID : uint64;
-        GameID : uint64;
+        m_nGameID : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        GameID : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_eResult : EResult;
         Result : EResult;
     }
     union {
-        m_steamIDUser : CSteamID;
-        SteamIDUser : CSteamID;
+        m_steamIDUser : CSteamID #align 1;
+        SteamIDUser : CSteamID #align 1;
     }
 }
 
 UserStatsStored_t :: struct {
     k_iCallback : s32 : 1102;
     union {
-        m_nGameID : uint64;
-        GameID : uint64;
+        m_nGameID : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        GameID : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_eResult : EResult;
@@ -1495,16 +1359,16 @@ UserStatsStored_t :: struct {
 UserAchievementStored_t :: struct {
     k_iCallback : s32 : 1103;
     union {
-        m_nGameID : uint64;
-        GameID : uint64;
+        m_nGameID : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        GameID : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_bGroupAchievement : bool;
         GroupAchievement : bool;
     }
     union {
-        m_rgchAchievementName : [128] char ;
-        RgchAchievementName : [128] char ;
+        m_rgchAchievementName : [128]char;
+        RgchAchievementName : [128]char;
     }
     union {
         m_nCurProgress : uint32;
@@ -1519,8 +1383,8 @@ UserAchievementStored_t :: struct {
 LeaderboardFindResult_t :: struct {
     k_iCallback : s32 : 1104;
     union {
-        m_hSteamLeaderboard : SteamLeaderboard_t;
-        SteamLeaderboard : SteamLeaderboard_t;
+        m_hSteamLeaderboard : SteamLeaderboard_t #align STEAM_CALLBACK_ALIGNMENT;
+        SteamLeaderboard : SteamLeaderboard_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_bLeaderboardFound : uint8;
@@ -1531,12 +1395,12 @@ LeaderboardFindResult_t :: struct {
 LeaderboardScoresDownloaded_t :: struct {
     k_iCallback : s32 : 1105;
     union {
-        m_hSteamLeaderboard : SteamLeaderboard_t;
-        SteamLeaderboard : SteamLeaderboard_t;
+        m_hSteamLeaderboard : SteamLeaderboard_t #align STEAM_CALLBACK_ALIGNMENT;
+        SteamLeaderboard : SteamLeaderboard_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
-        m_hSteamLeaderboardEntries : SteamLeaderboardEntries_t;
-        SteamLeaderboardEntries : SteamLeaderboardEntries_t;
+        m_hSteamLeaderboardEntries : SteamLeaderboardEntries_t #align STEAM_CALLBACK_ALIGNMENT;
+        SteamLeaderboardEntries : SteamLeaderboardEntries_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_cEntryCount : s32;
@@ -1551,8 +1415,8 @@ LeaderboardScoreUploaded_t :: struct {
         Success : uint8;
     }
     union {
-        m_hSteamLeaderboard : SteamLeaderboard_t;
-        SteamLeaderboard : SteamLeaderboard_t;
+        m_hSteamLeaderboard : SteamLeaderboard_t #align STEAM_CALLBACK_ALIGNMENT;
+        SteamLeaderboard : SteamLeaderboard_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_nScore : int32;
@@ -1587,20 +1451,20 @@ NumberOfCurrentPlayers_t :: struct {
 UserStatsUnloaded_t :: struct {
     k_iCallback : s32 : 1108;
     union {
-        m_steamIDUser : CSteamID;
-        SteamIDUser : CSteamID;
+        m_steamIDUser : CSteamID #align 1;
+        SteamIDUser : CSteamID #align 1;
     }
 }
 
 UserAchievementIconFetched_t :: struct {
     k_iCallback : s32 : 1109;
     union {
-        m_nGameID : CGameID;
-        GameID : CGameID;
+        m_nGameID : CGameID #align 1;
+        GameID : CGameID #align 1;
     }
     union {
-        m_rgchAchievementName : [128] char ;
-        RgchAchievementName : [128] char ;
+        m_rgchAchievementName : [128]char;
+        RgchAchievementName : [128]char;
     }
     union {
         m_bAchieved : bool;
@@ -1615,8 +1479,8 @@ UserAchievementIconFetched_t :: struct {
 GlobalAchievementPercentagesReady_t :: struct {
     k_iCallback : s32 : 1110;
     union {
-        m_nGameID : uint64;
-        GameID : uint64;
+        m_nGameID : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        GameID : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_eResult : EResult;
@@ -1631,32 +1495,16 @@ LeaderboardUGCSet_t :: struct {
         Result : EResult;
     }
     union {
-        m_hSteamLeaderboard : SteamLeaderboard_t;
-        SteamLeaderboard : SteamLeaderboard_t;
-    }
-}
-
-PS3TrophiesInstalled_t :: struct {
-    k_iCallback : s32 : 1112;
-    union {
-        m_nGameID : uint64;
-        GameID : uint64;
-    }
-    union {
-        m_eResult : EResult;
-        Result : EResult;
-    }
-    union {
-        m_ulRequiredDiskSpace : uint64;
-        RequiredDiskSpace : uint64;
+        m_hSteamLeaderboard : SteamLeaderboard_t #align STEAM_CALLBACK_ALIGNMENT;
+        SteamLeaderboard : SteamLeaderboard_t #align STEAM_CALLBACK_ALIGNMENT;
     }
 }
 
 GlobalStatsReceived_t :: struct {
     k_iCallback : s32 : 1112;
     union {
-        m_nGameID : uint64;
-        GameID : uint64;
+        m_nGameID : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        GameID : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_eResult : EResult;
@@ -1672,20 +1520,9 @@ DlcInstalled_t :: struct {
     }
 }
 
-RegisterActivationCodeResponse_t :: struct {
-    k_iCallback : s32 : 1008;
-    union {
-        m_eResult : ERegisterActivationCodeResult;
-        Result : ERegisterActivationCodeResult;
-    }
-    union {
-        m_unPackageRegistered : uint32;
-        PackageRegistered : uint32;
-    }
-}
-
 NewUrlLaunchParameters_t :: struct {
     k_iCallback : s32 : 1014;
+    _padding : u8;
 }
 
 AppProofOfPurchaseKeyResponse_t :: struct {
@@ -1703,8 +1540,8 @@ AppProofOfPurchaseKeyResponse_t :: struct {
         KeyLength : uint32;
     }
     union {
-        m_rgchKey : [240] char ;
-        RgchKey : [240] char ;
+        m_rgchKey : [240]char;
+        RgchKey : [240]char;
     }
 }
 
@@ -1715,12 +1552,12 @@ FileDetailsResult_t :: struct {
         Result : EResult;
     }
     union {
-        m_ulFileSize : uint64;
-        FileSize : uint64;
+        m_ulFileSize : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        FileSize : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
-        m_FileSHA : [20] uint8 ;
-        FileSHA : [20] uint8 ;
+        m_FileSHA : [20]uint8;
+        FileSHA : [20]uint8;
     }
     union {
         m_unFlags : uint32;
@@ -1751,16 +1588,16 @@ TimedTrialStatus_t :: struct {
 P2PSessionRequest_t :: struct {
     k_iCallback : s32 : 1202;
     union {
-        m_steamIDRemote : CSteamID;
-        SteamIDRemote : CSteamID;
+        m_steamIDRemote : CSteamID #align 1;
+        SteamIDRemote : CSteamID #align 1;
     }
 }
 
 P2PSessionConnectFail_t :: struct {
     k_iCallback : s32 : 1203;
     union {
-        m_steamIDRemote : CSteamID;
-        SteamIDRemote : CSteamID;
+        m_steamIDRemote : CSteamID #align 1;
+        SteamIDRemote : CSteamID #align 1;
     }
     union {
         m_eP2PSessionError : uint8;
@@ -1779,8 +1616,8 @@ SocketStatusCallback_t :: struct {
         ListenSocket : SNetListenSocket_t;
     }
     union {
-        m_steamIDRemote : CSteamID;
-        SteamIDRemote : CSteamID;
+        m_steamIDRemote : CSteamID #align 1;
+        SteamIDRemote : CSteamID #align 1;
     }
     union {
         m_eSNetSocketState : s32;
@@ -1802,10 +1639,12 @@ ScreenshotReady_t :: struct {
 
 ScreenshotRequested_t :: struct {
     k_iCallback : s32 : 2302;
+    _padding : u8;
 }
 
 PlaybackStatusHasChanged_t :: struct {
     k_iCallback : s32 : 4001;
+    _padding : u8;
 }
 
 VolumeHasChanged_t :: struct {
@@ -1816,80 +1655,6 @@ VolumeHasChanged_t :: struct {
     }
 }
 
-MusicPlayerRemoteWillActivate_t :: struct {
-    k_iCallback : s32 : 4101;
-}
-
-MusicPlayerRemoteWillDeactivate_t :: struct {
-    k_iCallback : s32 : 4102;
-}
-
-MusicPlayerRemoteToFront_t :: struct {
-    k_iCallback : s32 : 4103;
-}
-
-MusicPlayerWillQuit_t :: struct {
-    k_iCallback : s32 : 4104;
-}
-
-MusicPlayerWantsPlay_t :: struct {
-    k_iCallback : s32 : 4105;
-}
-
-MusicPlayerWantsPause_t :: struct {
-    k_iCallback : s32 : 4106;
-}
-
-MusicPlayerWantsPlayPrevious_t :: struct {
-    k_iCallback : s32 : 4107;
-}
-
-MusicPlayerWantsPlayNext_t :: struct {
-    k_iCallback : s32 : 4108;
-}
-
-MusicPlayerWantsShuffled_t :: struct {
-    k_iCallback : s32 : 4109;
-    union {
-        m_bShuffled : bool;
-        Shuffled : bool;
-    }
-}
-
-MusicPlayerWantsLooped_t :: struct {
-    k_iCallback : s32 : 4110;
-    union {
-        m_bLooped : bool;
-        Looped : bool;
-    }
-}
-
-MusicPlayerWantsVolume_t :: struct {
-    k_iCallback : s32 : 4011;
-    union {
-        m_flNewVolume : float;
-        NewVolume : float;
-    }
-}
-
-MusicPlayerSelectsQueueEntry_t :: struct {
-    k_iCallback : s32 : 4012;
-    nID : s32;
-}
-
-MusicPlayerSelectsPlaylistEntry_t :: struct {
-    k_iCallback : s32 : 4013;
-    nID : s32;
-}
-
-MusicPlayerWantsPlayingRepeatStatus_t :: struct {
-    k_iCallback : s32 : 4114;
-    union {
-        m_nPlayingRepeatStatus : s32;
-        PlayingRepeatStatus : s32;
-    }
-}
-
 HTTPRequestCompleted_t :: struct {
     k_iCallback : s32 : 2101;
     union {
@@ -1897,8 +1662,8 @@ HTTPRequestCompleted_t :: struct {
         Request : HTTPRequestHandle;
     }
     union {
-        m_ulContextValue : uint64;
-        ContextValue : uint64;
+        m_ulContextValue : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        ContextValue : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_bRequestSuccessful : bool;
@@ -1921,8 +1686,8 @@ HTTPRequestHeadersReceived_t :: struct {
         Request : HTTPRequestHandle;
     }
     union {
-        m_ulContextValue : uint64;
-        ContextValue : uint64;
+        m_ulContextValue : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        ContextValue : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
 }
 
@@ -1933,8 +1698,8 @@ HTTPRequestDataReceived_t :: struct {
         Request : HTTPRequestHandle;
     }
     union {
-        m_ulContextValue : uint64;
-        ContextValue : uint64;
+        m_ulContextValue : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        ContextValue : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_cOffset : uint32;
@@ -1946,9 +1711,81 @@ HTTPRequestDataReceived_t :: struct {
     }
 }
 
+SteamInputDeviceConnected_t :: struct {
+    k_iCallback : s32 : 2801;
+    union {
+        m_ulConnectedDeviceHandle : InputHandle_t #align STEAM_CALLBACK_ALIGNMENT;
+        ConnectedDeviceHandle : InputHandle_t #align STEAM_CALLBACK_ALIGNMENT;
+    }
+}
+
+SteamInputDeviceDisconnected_t :: struct {
+    k_iCallback : s32 : 2802;
+    union {
+        m_ulDisconnectedDeviceHandle : InputHandle_t #align STEAM_CALLBACK_ALIGNMENT;
+        DisconnectedDeviceHandle : InputHandle_t #align STEAM_CALLBACK_ALIGNMENT;
+    }
+}
+
+SteamInputConfigurationLoaded_t :: struct {
+    k_iCallback : s32 : 2803;
+    union {
+        m_unAppID : AppId_t;
+        AppID : AppId_t;
+    }
+    union {
+        m_ulDeviceHandle : InputHandle_t #align STEAM_CALLBACK_ALIGNMENT;
+        DeviceHandle : InputHandle_t #align STEAM_CALLBACK_ALIGNMENT;
+    }
+    union {
+        m_ulMappingCreator : CSteamID #align 1;
+        MappingCreator : CSteamID #align 1;
+    }
+    union {
+        m_unMajorRevision : uint32;
+        MajorRevision : uint32;
+    }
+    union {
+        m_unMinorRevision : uint32;
+        MinorRevision : uint32;
+    }
+    union {
+        m_bUsesSteamInputAPI : bool;
+        UsesSteamInputAPI : bool;
+    }
+    union {
+        m_bUsesGamepadAPI : bool;
+        UsesGamepadAPI : bool;
+    }
+}
+
+SteamInputGamepadSlotChange_t :: struct {
+    k_iCallback : s32 : 2804;
+    union {
+        m_unAppID : AppId_t;
+        AppID : AppId_t;
+    }
+    union {
+        m_ulDeviceHandle : InputHandle_t #align STEAM_CALLBACK_ALIGNMENT;
+        DeviceHandle : InputHandle_t #align STEAM_CALLBACK_ALIGNMENT;
+    }
+    union {
+        m_eDeviceType : ESteamInputType;
+        DeviceType : ESteamInputType;
+    }
+    union {
+        m_nOldGamepadSlot : s32;
+        OldGamepadSlot : s32;
+    }
+    union {
+        m_nNewGamepadSlot : s32;
+        NewGamepadSlot : s32;
+    }
+}
+
 SteamUGCQueryCompleted_t :: struct {
     k_iCallback : s32 : 3401;
-    m_handle : UGCQueryHandle_t;
+    m_handle : UGCQueryHandle_t #align STEAM_CALLBACK_ALIGNMENT;
     union {
         m_eResult : EResult;
         Result : EResult;
@@ -1966,14 +1803,14 @@ SteamUGCQueryCompleted_t :: struct {
         CachedData : bool;
     }
     union {
-        m_rgchNextCursor : [256] char ;
-        RgchNextCursor : [256] char ;
+        m_rgchNextCursor : [256]char;
+        RgchNextCursor : [256]char;
     }
 }
 
 SteamUGCRequestUGCDetailsResult_t :: struct {
     k_iCallback : s32 : 3402;
-    m_details : SteamUGCDetails_t;
+    m_details : SteamUGCDetails_t #align STEAM_CALLBACK_ALIGNMENT;
     union {
         m_bCachedData : bool;
         CachedData : bool;
@@ -1987,8 +1824,8 @@ CreateItemResult_t :: struct {
         Result : EResult;
     }
     union {
-        m_nPublishedFileId : PublishedFileId_t;
-        PublishedFileId : PublishedFileId_t;
+        m_nPublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
+        PublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_bUserNeedsToAcceptWorkshopLegalAgreement : bool;
@@ -2007,8 +1844,8 @@ SubmitItemUpdateResult_t :: struct {
         UserNeedsToAcceptWorkshopLegalAgreement : bool;
     }
     union {
-        m_nPublishedFileId : PublishedFileId_t;
-        PublishedFileId : PublishedFileId_t;
+        m_nPublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
+        PublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
     }
 }
 
@@ -2019,8 +1856,16 @@ ItemInstalled_t :: struct {
         AppID : AppId_t;
     }
     union {
-        m_nPublishedFileId : PublishedFileId_t;
-        PublishedFileId : PublishedFileId_t;
+        m_nPublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
+        PublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
+    }
+    union {
+        m_hLegacyContent : UGCHandle_t #align STEAM_CALLBACK_ALIGNMENT;
+        LegacyContent : UGCHandle_t #align STEAM_CALLBACK_ALIGNMENT;
+    }
+    union {
+        m_unManifestID : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        ManifestID : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
 }
 
@@ -2031,8 +1876,8 @@ DownloadItemResult_t :: struct {
         AppID : AppId_t;
     }
     union {
-        m_nPublishedFileId : PublishedFileId_t;
-        PublishedFileId : PublishedFileId_t;
+        m_nPublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
+        PublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_eResult : EResult;
@@ -2043,8 +1888,8 @@ DownloadItemResult_t :: struct {
 UserFavoriteItemsListChanged_t :: struct {
     k_iCallback : s32 : 3407;
     union {
-        m_nPublishedFileId : PublishedFileId_t;
-        PublishedFileId : PublishedFileId_t;
+        m_nPublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
+        PublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_eResult : EResult;
@@ -2059,8 +1904,8 @@ UserFavoriteItemsListChanged_t :: struct {
 SetUserItemVoteResult_t :: struct {
     k_iCallback : s32 : 3408;
     union {
-        m_nPublishedFileId : PublishedFileId_t;
-        PublishedFileId : PublishedFileId_t;
+        m_nPublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
+        PublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_eResult : EResult;
@@ -2075,8 +1920,8 @@ SetUserItemVoteResult_t :: struct {
 GetUserItemVoteResult_t :: struct {
     k_iCallback : s32 : 3409;
     union {
-        m_nPublishedFileId : PublishedFileId_t;
-        PublishedFileId : PublishedFileId_t;
+        m_nPublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
+        PublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_eResult : EResult;
@@ -2119,12 +1964,12 @@ AddUGCDependencyResult_t :: struct {
         Result : EResult;
     }
     union {
-        m_nPublishedFileId : PublishedFileId_t;
-        PublishedFileId : PublishedFileId_t;
+        m_nPublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
+        PublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
-        m_nChildPublishedFileId : PublishedFileId_t;
-        ChildPublishedFileId : PublishedFileId_t;
+        m_nChildPublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
+        ChildPublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
     }
 }
 
@@ -2135,12 +1980,12 @@ RemoveUGCDependencyResult_t :: struct {
         Result : EResult;
     }
     union {
-        m_nPublishedFileId : PublishedFileId_t;
-        PublishedFileId : PublishedFileId_t;
+        m_nPublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
+        PublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
-        m_nChildPublishedFileId : PublishedFileId_t;
-        ChildPublishedFileId : PublishedFileId_t;
+        m_nChildPublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
+        ChildPublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
     }
 }
 
@@ -2151,8 +1996,8 @@ AddAppDependencyResult_t :: struct {
         Result : EResult;
     }
     union {
-        m_nPublishedFileId : PublishedFileId_t;
-        PublishedFileId : PublishedFileId_t;
+        m_nPublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
+        PublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_nAppID : AppId_t;
@@ -2167,8 +2012,8 @@ RemoveAppDependencyResult_t :: struct {
         Result : EResult;
     }
     union {
-        m_nPublishedFileId : PublishedFileId_t;
-        PublishedFileId : PublishedFileId_t;
+        m_nPublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
+        PublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_nAppID : AppId_t;
@@ -2183,12 +2028,12 @@ GetAppDependenciesResult_t :: struct {
         Result : EResult;
     }
     union {
-        m_nPublishedFileId : PublishedFileId_t;
-        PublishedFileId : PublishedFileId_t;
+        m_nPublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
+        PublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
-        m_rgAppIDs : [32] AppId_t ;
-        AppIDs : [32] AppId_t ;
+        m_rgAppIDs : [32]AppId_t;
+        AppIDs : [32]AppId_t;
     }
     union {
         m_nNumAppDependencies : uint32;
@@ -2207,24 +2052,44 @@ DeleteItemResult_t :: struct {
         Result : EResult;
     }
     union {
-        m_nPublishedFileId : PublishedFileId_t;
-        PublishedFileId : PublishedFileId_t;
+        m_nPublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
+        PublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
     }
 }
 
-SteamAppInstalled_t :: struct {
-    k_iCallback : s32 : 3901;
+UserSubscribedItemsListChanged_t :: struct {
+    k_iCallback : s32 : 3418;
     union {
         m_nAppID : AppId_t;
         AppID : AppId_t;
     }
 }
 
-SteamAppUninstalled_t :: struct {
-    k_iCallback : s32 : 3902;
+WorkshopEULAStatus_t :: struct {
+    k_iCallback : s32 : 3420;
+    union {
+        m_eResult : EResult;
+        Result : EResult;
+    }
     union {
         m_nAppID : AppId_t;
         AppID : AppId_t;
+    }
+    union {
+        m_unVersion : uint32;
+        Version : uint32;
+    }
+    union {
+        m_rtAction : RTime32;
+        Action : RTime32;
+    }
+    union {
+        m_bAccepted : bool;
+        Accepted : bool;
+    }
+    union {
+        m_bNeedsAction : bool;
+        NeedsAction : bool;
     }
 }
 
@@ -2236,7 +2101,7 @@ HTML_BrowserReady_t :: struct {
 HTML_NeedsPaint_t :: struct {
     k_iCallback : s32 : 4502;
     unBrowserHandle : HHTMLBrowser;
-    pBGRA : *char ;
+    pBGRA : *char #align STEAM_CALLBACK_ALIGNMENT;
     unWide : uint32;
     unTall : uint32;
     unUpdateX : uint32;
@@ -2252,9 +2117,9 @@ HTML_NeedsPaint_t :: struct {
 HTML_StartRequest_t :: struct {
     k_iCallback : s32 : 4503;
     unBrowserHandle : HHTMLBrowser;
-    pchURL : *char ;
-    pchTarget : *char ;
-    pchPostData : *char ;
+    pchURL : *char #align STEAM_CALLBACK_ALIGNMENT;
+    pchTarget : *char #align STEAM_CALLBACK_ALIGNMENT;
+    pchPostData : *char #align STEAM_CALLBACK_ALIGNMENT;
     bIsRedirect : bool;
 }
 
@@ -2266,30 +2131,30 @@ HTML_CloseBrowser_t :: struct {
 HTML_URLChanged_t :: struct {
     k_iCallback : s32 : 4505;
     unBrowserHandle : HHTMLBrowser;
-    pchURL : *char ;
-    pchPostData : *char ;
+    pchURL : *char #align STEAM_CALLBACK_ALIGNMENT;
+    pchPostData : *char #align STEAM_CALLBACK_ALIGNMENT;
     bIsRedirect : bool;
-    pchPageTitle : *char ;
+    pchPageTitle : *char #align STEAM_CALLBACK_ALIGNMENT;
     bNewNavigation : bool;
 }
 
 HTML_FinishedRequest_t :: struct {
     k_iCallback : s32 : 4506;
     unBrowserHandle : HHTMLBrowser;
-    pchURL : *char ;
-    pchPageTitle : *char ;
+    pchURL : *char #align STEAM_CALLBACK_ALIGNMENT;
+    pchPageTitle : *char #align STEAM_CALLBACK_ALIGNMENT;
 }
 
 HTML_OpenLinkInNewTab_t :: struct {
     k_iCallback : s32 : 4507;
     unBrowserHandle : HHTMLBrowser;
-    pchURL : *char ;
+    pchURL : *char #align STEAM_CALLBACK_ALIGNMENT;
 }
 
 HTML_ChangedTitle_t :: struct {
     k_iCallback : s32 : 4508;
     unBrowserHandle : HHTMLBrowser;
-    pchTitle : *char ;
+    pchTitle : *char #align STEAM_CALLBACK_ALIGNMENT;
 }
 
 HTML_SearchResults_t :: struct {
@@ -2331,7 +2196,7 @@ HTML_LinkAtPosition_t :: struct {
     unBrowserHandle : HHTMLBrowser;
     x : uint32;
     y : uint32;
-    pchURL : *char ;
+    pchURL : *char #align STEAM_CALLBACK_ALIGNMENT;
     bInput : bool;
     bLiveLink : bool;
 }
@@ -2339,26 +2204,26 @@ HTML_LinkAtPosition_t :: struct {
 HTML_JSAlert_t :: struct {
     k_iCallback : s32 : 4514;
     unBrowserHandle : HHTMLBrowser;
-    pchMessage : *char ;
+    pchMessage : *char #align STEAM_CALLBACK_ALIGNMENT;
 }
 
 HTML_JSConfirm_t :: struct {
     k_iCallback : s32 : 4515;
     unBrowserHandle : HHTMLBrowser;
-    pchMessage : *char ;
+    pchMessage : *char #align STEAM_CALLBACK_ALIGNMENT;
 }
 
 HTML_FileOpenDialog_t :: struct {
     k_iCallback : s32 : 4516;
     unBrowserHandle : HHTMLBrowser;
-    pchTitle : *char ;
-    pchInitialFile : *char ;
+    pchTitle : *char #align STEAM_CALLBACK_ALIGNMENT;
+    pchInitialFile : *char #align STEAM_CALLBACK_ALIGNMENT;
 }
 
 HTML_NewWindow_t :: struct {
     k_iCallback : s32 : 4521;
     unBrowserHandle : HHTMLBrowser;
-    pchURL : *char ;
+    pchURL : *char #align STEAM_CALLBACK_ALIGNMENT;
     unX : uint32;
     unY : uint32;
     unWide : uint32;
@@ -2375,19 +2240,19 @@ HTML_SetCursor_t :: struct {
 HTML_StatusText_t :: struct {
     k_iCallback : s32 : 4523;
     unBrowserHandle : HHTMLBrowser;
-    pchMsg : *char ;
+    pchMsg : *char #align STEAM_CALLBACK_ALIGNMENT;
 }
 
 HTML_ShowToolTip_t :: struct {
     k_iCallback : s32 : 4524;
     unBrowserHandle : HHTMLBrowser;
-    pchMsg : *char ;
+    pchMsg : *char #align STEAM_CALLBACK_ALIGNMENT;
 }
 
 HTML_UpdateToolTip_t :: struct {
     k_iCallback : s32 : 4525;
     unBrowserHandle : HHTMLBrowser;
-    pchMsg : *char ;
+    pchMsg : *char #align STEAM_CALLBACK_ALIGNMENT;
 }
 
 HTML_HideToolTip_t :: struct {
@@ -2414,14 +2279,15 @@ SteamInventoryFullUpdate_t :: struct {
 
 SteamInventoryDefinitionUpdate_t :: struct {
     k_iCallback : s32 : 4702;
+    _padding : u8;
 }
 
 SteamInventoryEligiblePromoItemDefIDs_t :: struct {
     k_iCallback : s32 : 4703;
     m_result : EResult;
     union {
-        m_steamID : CSteamID;
-        SteamID : CSteamID;
+        m_steamID : CSteamID #align 1;
+        SteamID : CSteamID #align 1;
     }
     union {
         m_numEligiblePromoItemDefs : s32;
@@ -2437,12 +2303,12 @@ SteamInventoryStartPurchaseResult_t :: struct {
     k_iCallback : s32 : 4704;
     m_result : EResult;
     union {
-        m_ulOrderID : uint64;
-        OrderID : uint64;
+        m_ulOrderID : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        OrderID : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
-        m_ulTransID : uint64;
-        TransID : uint64;
+        m_ulTransID : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        TransID : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
 }
 
@@ -2450,8 +2316,44 @@ SteamInventoryRequestPricesResult_t :: struct {
     k_iCallback : s32 : 4705;
     m_result : EResult;
     union {
-        m_rgchCurrency : [4] char ;
-        RgchCurrency : [4] char ;
+        m_rgchCurrency : [4]char;
+        RgchCurrency : [4]char;
+    }
+}
+
+SteamTimelineGamePhaseRecordingExists_t :: struct {
+    k_iCallback : s32 : 6001;
+    union {
+        m_rgchPhaseID : [64]char;
+        RgchPhaseID : [64]char;
+    }
+    union {
+        m_ulRecordingMS : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        RecordingMS : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+    }
+    union {
+        m_ulLongestClipMS : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        LongestClipMS : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+    }
+    union {
+        m_unClipCount : uint32;
+        ClipCount : uint32;
+    }
+    union {
+        m_unScreenshotCount : uint32;
+        ScreenshotCount : uint32;
+    }
+}
+
+SteamTimelineEventRecordingExists_t :: struct {
+    k_iCallback : s32 : 6002;
+    union {
+        m_ulEventID : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        EventID : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+    }
+    union {
+        m_bRecordingExists : bool;
+        RecordingExists : bool;
     }
 }
 
@@ -2466,8 +2368,8 @@ GetVideoURLResult_t :: struct {
         VideoAppID : AppId_t;
     }
     union {
-        m_rgchURL : [256] char ;
-        RgchURL : [256] char ;
+        m_rgchURL : [256]char;
+        RgchURL : [256]char;
     }
 }
 
@@ -2483,8 +2385,25 @@ GetOPFSettingsResult_t :: struct {
     }
 }
 
+BroadcastUploadStart_t :: struct {
+    k_iCallback : s32 : 4604;
+    union {
+        m_bIsRTMP : bool;
+        IsRTMP : bool;
+    }
+}
+
+BroadcastUploadStop_t :: struct {
+    k_iCallback : s32 : 4605;
+    union {
+        m_eResult : EBroadcastUploadResult;
+        Result : EBroadcastUploadResult;
+    }
+}
+
 SteamParentalSettingsChanged_t :: struct {
     k_iCallback : s32 : 5001;
+    _padding : u8;
 }
 
 SteamRemotePlaySessionConnected_t :: struct {
@@ -2503,6 +2422,34 @@ SteamRemotePlaySessionDisconnected_t :: struct {
     }
 }
 
+SteamRemotePlayTogetherGuestInvite_t :: struct {
+    k_iCallback : s32 : 5703;
+    union {
+        m_szConnectURL : [1024]char;
+        ConnectURL : [1024]char;
+    }
+}
+
+SteamRemotePlaySessionAvatarLoaded_t :: struct {
+    k_iCallback : s32 : 5704;
+    union {
+        m_unSessionID : RemotePlaySessionID_t;
+        SessionID : RemotePlaySessionID_t;
+    }
+    union {
+        m_iImage : s32;
+        Image : s32;
+    }
+    union {
+        m_iWide : s32;
+        Wide : s32;
+    }
+    union {
+        m_iTall : s32;
+        Tall : s32;
+    }
+}
+
 SteamNetworkingMessagesSessionRequest_t :: struct {
     k_iCallback : s32 : 1251;
     union {
@@ -2513,7 +2460,7 @@ SteamNetworkingMessagesSessionRequest_t :: struct {
 
 SteamNetworkingMessagesSessionFailed_t :: struct {
     k_iCallback : s32 : 1252;
-    m_info : SteamNetConnectionInfo_t;
+    m_info : SteamNetConnectionInfo_t #align STEAM_CALLBACK_ALIGNMENT;
 }
 
 SteamNetConnectionStatusChangedCallback_t :: struct {
@@ -2522,7 +2469,7 @@ SteamNetConnectionStatusChangedCallback_t :: struct {
         m_hConn : HSteamNetConnection;
         Conn : HSteamNetConnection;
     }
-    m_info : SteamNetConnectionInfo_t;
+    m_info : SteamNetConnectionInfo_t #align STEAM_CALLBACK_ALIGNMENT;
     union {
         m_eOldState : ESteamNetworkingConnectionState;
         OldState : ESteamNetworkingConnectionState;
@@ -2536,8 +2483,8 @@ SteamNetAuthenticationStatus_t :: struct {
         Avail : ESteamNetworkingAvailability;
     }
     union {
-        m_debugMsg : [256] char ;
-        DebugMsg : [256] char ;
+        m_debugMsg : [256]char;
+        DebugMsg : [256]char;
     }
 }
 
@@ -2560,44 +2507,44 @@ SteamRelayNetworkStatus_t :: struct {
         AvailAnyRelay : ESteamNetworkingAvailability;
     }
     union {
-        m_debugMsg : [256] char ;
-        DebugMsg : [256] char ;
+        m_debugMsg : [256]char;
+        DebugMsg : [256]char;
     }
 }
 
 GSClientApprove_t :: struct {
     k_iCallback : s32 : 201;
     union {
-        m_SteamID : CSteamID;
-        SteamID : CSteamID;
+        m_SteamID : CSteamID #align 1;
+        SteamID : CSteamID #align 1;
     }
     union {
-        m_OwnerSteamID : CSteamID;
-        OwnerSteamID : CSteamID;
+        m_OwnerSteamID : CSteamID #align 1;
+        OwnerSteamID : CSteamID #align 1;
     }
 }
 
 GSClientDeny_t :: struct {
     k_iCallback : s32 : 202;
     union {
-        m_SteamID : CSteamID;
-        SteamID : CSteamID;
+        m_SteamID : CSteamID #align 1;
+        SteamID : CSteamID #align 1;
     }
     union {
         m_eDenyReason : EDenyReason;
         DenyReason : EDenyReason;
     }
     union {
-        m_rgchOptionalText : [128] char ;
-        RgchOptionalText : [128] char ;
+        m_rgchOptionalText : [128]char;
+        RgchOptionalText : [128]char;
     }
 }
 
 GSClientKick_t :: struct {
     k_iCallback : s32 : 203;
     union {
-        m_SteamID : CSteamID;
-        SteamID : CSteamID;
+        m_SteamID : CSteamID #align 1;
+        SteamID : CSteamID #align 1;
     }
     union {
         m_eDenyReason : EDenyReason;
@@ -2608,12 +2555,12 @@ GSClientKick_t :: struct {
 GSClientAchievementStatus_t :: struct {
     k_iCallback : s32 : 206;
     union {
-        m_SteamID : uint64;
-        SteamID : uint64;
+        m_SteamID : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        SteamID : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
-        m_pchAchievement : [128] char ;
-        Achievement : [128] char ;
+        m_pchAchievement : [128]char;
+        Achievement : [128]char;
     }
     union {
         m_bUnlocked : bool;
@@ -2652,12 +2599,12 @@ GSGameplayStats_t :: struct {
 GSClientGroupStatus_t :: struct {
     k_iCallback : s32 : 208;
     union {
-        m_SteamIDUser : CSteamID;
-        SteamIDUser : CSteamID;
+        m_SteamIDUser : CSteamID #align 1;
+        SteamIDUser : CSteamID #align 1;
     }
     union {
-        m_SteamIDGroup : CSteamID;
-        SteamIDGroup : CSteamID;
+        m_SteamIDGroup : CSteamID #align 1;
+        SteamIDGroup : CSteamID #align 1;
     }
     union {
         m_bMember : bool;
@@ -2692,8 +2639,8 @@ GSReputation_t :: struct {
         BannedPort : uint16;
     }
     union {
-        m_ulBannedGameID : uint64;
-        BannedGameID : uint64;
+        m_ulBannedGameID : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        BannedGameID : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_unBanExpires : uint32;
@@ -2728,8 +2675,8 @@ ComputeNewPlayerCompatibilityResult_t :: struct {
         ClanPlayersThatDontLikeCandidate : s32;
     }
     union {
-        m_SteamIDCandidate : CSteamID;
-        SteamIDCandidate : CSteamID;
+        m_SteamIDCandidate : CSteamID #align 1;
+        SteamIDCandidate : CSteamID #align 1;
     }
 }
 
@@ -2740,8 +2687,8 @@ GSStatsReceived_t :: struct {
         Result : EResult;
     }
     union {
-        m_steamIDUser : CSteamID;
-        SteamIDUser : CSteamID;
+        m_steamIDUser : CSteamID #align 1;
+        SteamIDUser : CSteamID #align 1;
     }
 }
 
@@ -2752,45 +2699,53 @@ GSStatsStored_t :: struct {
         Result : EResult;
     }
     union {
-        m_steamIDUser : CSteamID;
-        SteamIDUser : CSteamID;
+        m_steamIDUser : CSteamID #align 1;
+        SteamIDUser : CSteamID #align 1;
     }
 }
 
 GSStatsUnloaded_t :: struct {
     k_iCallback : s32 : 1108;
     union {
-        m_steamIDUser : CSteamID;
-        SteamIDUser : CSteamID;
+        m_steamIDUser : CSteamID #align 1;
+        SteamIDUser : CSteamID #align 1;
     }
 }
 
-k_cubSaltSize : int : 8;
-k_GIDNil : GID_t : 0xffffffffffffffff;
-k_TxnIDNil : GID_t : k_GIDNil;
-k_TxnIDUnknown : GID_t : 0;
-k_JobIDNil : JobID_t : 0xffffffffffffffff;
-k_uPackageIdInvalid : PackageId_t : 0xFFFFFFFF;
-k_uBundleIdInvalid : BundleId_t : 0;
+SteamNetworkingFakeIPResult_t :: struct {
+    k_iCallback : s32 : 1223;
+    union {
+        m_eResult : EResult;
+        Result : EResult;
+    }
+    m_identity : SteamNetworkingIdentity;
+    union {
+        m_unIP : uint32;
+        IP : uint32;
+    }
+    union {
+        m_unPorts : [8]uint16;
+        Ports : [8]uint16;
+    }
+}
+
 k_uAppIdInvalid : AppId_t : 0x0;
-k_ulAssetClassIdInvalid : AssetClassId_t : 0x0;
-k_uPhysicalItemIdInvalid : PhysicalItemId_t : 0x0;
 k_uDepotIdInvalid : DepotId_t : 0x0;
-k_uCellIDInvalid : CellID_t : 0xFFFFFFFF;
 k_uAPICallInvalid : SteamAPICall_t : 0x0;
-k_uPartnerIdInvalid : PartnerId_t : 0;
-k_uManifestIdInvalid : ManifestId_t : 0;
-k_ulSiteIdInvalid : SiteId_t : 0;
+k_uAccountIdInvalid : AccountID_t : 0;
 k_ulPartyBeaconIdInvalid : PartyBeaconID_t : 0;
 k_HAuthTicketInvalid : HAuthTicket : 0;
 k_unSteamAccountIDMask : uint : 0xFFFFFFFF;
 k_unSteamAccountInstanceMask : uint : 0x000FFFFF;
 k_unSteamUserDefaultInstance : uint : 1;
 k_cchGameExtraInfoMax : int : 64;
+k_cchMaxSteamErrMsg : int : 1024;
 k_cchMaxFriendsGroupName : int : 64;
 k_cFriendsGroupLimit : int : 100;
 k_FriendsGroupID_Invalid : FriendsGroupID_t : - 1;
 k_cEnumerateFollowersMax : int : 50;
+k_usFriendGameInfoQueryPort_NotInitialized : uint16 : 0xFFFF;
+k_usFriendGameInfoQueryPort_Error : uint16 : 0xFFFE;
 k_cubChatMetadataMax : uint32 : 8192;
 k_cbMaxGameServerGameDir : int : 32;
 k_cbMaxGameServerMapName : int : 32;
@@ -2823,17 +2778,28 @@ k_ScreenshotThumbWidth : int : 200;
 k_UGCQueryHandleInvalid : UGCQueryHandle_t : 0xffffffffffffffff;
 k_UGCUpdateHandleInvalid : UGCUpdateHandle_t : 0xffffffffffffffff;
 kNumUGCResultsPerPage : uint32 : 50;
-k_cchDeveloperMetadataMax : uint32 : 5000;
+k_cchDeveloperMetadataMax : uint32 : 10000;
 INVALID_HTMLBROWSER : uint32 : 0;
 k_SteamItemInstanceIDInvalid : SteamItemInstanceID_t : cast(SteamItemInstanceID_t) ~ 0;
 k_SteamInventoryResultInvalid : SteamInventoryResult_t : - 1;
 k_SteamInventoryUpdateHandleInvalid : SteamInventoryUpdateHandle_t : 0xffffffffffffffff;
+k_unMaxTimelinePriority : uint32 : 1000;
+k_unTimelinePriority_KeepCurrentValue : uint32 : 1000000;
+k_flMaxTimelineEventDuration : float : 600.;
+k_cchMaxPhaseIDLength : uint32 : 64;
 k_HSteamNetConnection_Invalid : HSteamNetConnection : 0;
 k_HSteamListenSocket_Invalid : HSteamListenSocket : 0;
 k_HSteamNetPollGroup_Invalid : HSteamNetPollGroup : 0;
 k_cchMaxSteamNetworkingErrMsg : int : 1024;
 k_cchSteamNetworkingMaxConnectionCloseReason : int : 128;
 k_cchSteamNetworkingMaxConnectionDescription : int : 128;
+k_cchSteamNetworkingMaxConnectionAppName : int : 32;
+k_nSteamNetworkConnectionInfoFlags_Unauthenticated : int : 1;
+k_nSteamNetworkConnectionInfoFlags_Unencrypted : int : 2;
+k_nSteamNetworkConnectionInfoFlags_LoopbackBuffers : int : 4;
+k_nSteamNetworkConnectionInfoFlags_Fast : int : 8;
+k_nSteamNetworkConnectionInfoFlags_Relayed : int : 16;
+k_nSteamNetworkConnectionInfoFlags_DualWifi : int : 32;
 k_cbMaxSteamNetworkingSocketsMessageSizeSend : int : 512 * 1024;
 k_nSteamNetworkingSend_Unreliable : int : 0;
 k_nSteamNetworkingSend_NoNagle : int : 1;
@@ -2854,9 +2820,13 @@ k_nSteamNetworkingConfig_P2P_Transport_ICE_Enable_Private : int : 2;
 k_nSteamNetworkingConfig_P2P_Transport_ICE_Enable_Public : int : 4;
 k_nSteamNetworkingConfig_P2P_Transport_ICE_Enable_All : int : 0x7fffffff;
 k_SteamDatagramPOPID_dev : SteamNetworkingPOPID : ( cast(uint32) #char "d" << 16 ) | ( cast(uint32) #char "e" << 8 ) | cast(uint32) #char "v";
+STEAMGAMESERVER_QUERY_PORT_SHARED : uint16 : 0xffff;
+MASTERSERVERUPDATERPORT_USEGAMESOCKETSHARE : uint16 : STEAMGAMESERVER_QUERY_PORT_SHARED;
 k_cbSteamDatagramMaxSerializedTicket : uint32 : 512;
 k_cbMaxSteamDatagramGameCoordinatorServerLoginAppData : uint32 : 2048;
 k_cbMaxSteamDatagramGameCoordinatorServerLoginSerialized : uint32 : 4096;
+k_cbSteamNetworkingSocketsFakeUDPPortRecommendedMTU : int : 1200;
+k_cbSteamNetworkingSocketsFakeUDPPortMaxMessageSize : int : 4096;
 
 ESteamIPType :: enum s32 {
     k_ESteamIPTypeIPv4 :: 0;
@@ -2992,6 +2962,18 @@ EResult :: enum s32 {
     k_EResultNoLauncherSpecified :: 117;
     k_EResultMustAgreeToSSA :: 118;
     k_EResultLauncherMigrated :: 119;
+    k_EResultSteamRealmMismatch :: 120;
+    k_EResultInvalidSignature :: 121;
+    k_EResultParseFailure :: 122;
+    k_EResultNoVerifiedPhone :: 123;
+    k_EResultInsufficientBattery :: 124;
+    k_EResultChargerRequired :: 125;
+    k_EResultCachedCredentialInvalid :: 126;
+    K_EResultPhoneNumberIsVOIP :: 127;
+    k_EResultNotSupported :: 128;
+    k_EResultFamilySizeLimitExceeded :: 129;
+    k_EResultOfflineAppCacheInvalid :: 130;
+    k_EResultTryLater :: 131;
 }
 
 EVoiceResult :: enum s32 {
@@ -3046,6 +3028,7 @@ EAuthSessionResponse :: enum s32 {
     k_EAuthSessionResponseAuthTicketInvalidAlreadyUsed :: 7;
     k_EAuthSessionResponseAuthTicketInvalid :: 8;
     k_EAuthSessionResponsePublisherIssuedBan :: 9;
+    k_EAuthSessionResponseAuthTicketNetworkIdentityFailure :: 10;
 }
 
 EUserHasLicenseForAppResult :: enum s32 {
@@ -3067,73 +3050,6 @@ EAccountType :: enum s32 {
     k_EAccountTypeConsoleUser :: 9;
     k_EAccountTypeAnonUser :: 10;
     k_EAccountTypeMax :: 11;
-}
-
-EAppReleaseState :: enum s32 {
-    k_EAppReleaseState_Unknown :: 0;
-    k_EAppReleaseState_Unavailable :: 1;
-    k_EAppReleaseState_Prerelease :: 2;
-    k_EAppReleaseState_PreloadOnly :: 3;
-    k_EAppReleaseState_Released :: 4;
-}
-
-EAppOwnershipFlags :: enum_flags u32 {
-    k_EAppOwnershipFlags_None :: 0;
-    k_EAppOwnershipFlags_OwnsLicense :: 1;
-    k_EAppOwnershipFlags_FreeLicense :: 2;
-    k_EAppOwnershipFlags_RegionRestricted :: 4;
-    k_EAppOwnershipFlags_LowViolence :: 8;
-    k_EAppOwnershipFlags_InvalidPlatform :: 16;
-    k_EAppOwnershipFlags_SharedLicense :: 32;
-    k_EAppOwnershipFlags_FreeWeekend :: 64;
-    k_EAppOwnershipFlags_RetailLicense :: 128;
-    k_EAppOwnershipFlags_LicenseLocked :: 256;
-    k_EAppOwnershipFlags_LicensePending :: 512;
-    k_EAppOwnershipFlags_LicenseExpired :: 1024;
-    k_EAppOwnershipFlags_LicensePermanent :: 2048;
-    k_EAppOwnershipFlags_LicenseRecurring :: 4096;
-    k_EAppOwnershipFlags_LicenseCanceled :: 8192;
-    k_EAppOwnershipFlags_AutoGrant :: 16384;
-    k_EAppOwnershipFlags_PendingGift :: 32768;
-    k_EAppOwnershipFlags_RentalNotActivated :: 65536;
-    k_EAppOwnershipFlags_Rental :: 131072;
-    k_EAppOwnershipFlags_SiteLicense :: 262144;
-    k_EAppOwnershipFlags_LegacyFreeSub :: 524288;
-    k_EAppOwnershipFlags_InvalidOSType :: 1048576;
-    k_EAppOwnershipFlags_TimedTrial :: 2097152;
-}
-
-EAppType :: enum_flags u32 {
-    k_EAppType_Invalid :: 0;
-    k_EAppType_Game :: 1;
-    k_EAppType_Application :: 2;
-    k_EAppType_Tool :: 4;
-    k_EAppType_Demo :: 8;
-    k_EAppType_Media_DEPRECATED :: 16;
-    k_EAppType_DLC :: 32;
-    k_EAppType_Guide :: 64;
-    k_EAppType_Driver :: 128;
-    k_EAppType_Config :: 256;
-    k_EAppType_Hardware :: 512;
-    k_EAppType_Franchise :: 1024;
-    k_EAppType_Video :: 2048;
-    k_EAppType_Plugin :: 4096;
-    k_EAppType_MusicAlbum :: 8192;
-    k_EAppType_Series :: 16384;
-    k_EAppType_Comic_UNUSED :: 32768;
-    k_EAppType_Beta :: 65536;
-    k_EAppType_Shortcut :: 1073741824;
-    k_EAppType_DepotOnly_DEPRECATED :: 2147483648;
-}
-
-ESteamUserStatType :: enum s32 {
-    k_ESteamUserStatTypeINVALID :: 0;
-    k_ESteamUserStatTypeINT :: 1;
-    k_ESteamUserStatTypeFLOAT :: 2;
-    k_ESteamUserStatTypeAVGRATE :: 3;
-    k_ESteamUserStatTypeACHIEVEMENTS :: 4;
-    k_ESteamUserStatTypeGROUPACHIEVEMENTS :: 5;
-    k_ESteamUserStatTypeMAX :: 6;
 }
 
 EChatEntryType :: enum s32 {
@@ -3173,16 +3089,8 @@ EChatSteamIDInstanceFlags :: enum_flags u32 {
     k_EChatInstanceFlagMMSLobby :: 131072;
 }
 
-EMarketingMessageFlags :: enum_flags u32 {
-    k_EMarketingMessageFlagsNone :: 0;
-    k_EMarketingMessageFlagsHighPriority :: 1;
-    k_EMarketingMessageFlagsPlatformWindows :: 2;
-    k_EMarketingMessageFlagsPlatformMac :: 4;
-    k_EMarketingMessageFlagsPlatformLinux :: 8;
-    k_EMarketingMessageFlagsPlatformRestrictions :: 14;
-}
-
 ENotificationPosition :: enum s32 {
+    k_EPositionInvalid :: -1;
     k_EPositionTopLeft :: 0;
     k_EPositionTopRight :: 1;
     k_EPositionBottomLeft :: 2;
@@ -3216,63 +3124,6 @@ EBroadcastUploadResult :: enum s32 {
     k_EBroadcastUploadResultAudioInitFailed :: 23;
 }
 
-ELaunchOptionType :: enum s32 {
-    k_ELaunchOptionType_None :: 0;
-    k_ELaunchOptionType_Default :: 1;
-    k_ELaunchOptionType_SafeMode :: 2;
-    k_ELaunchOptionType_Multiplayer :: 3;
-    k_ELaunchOptionType_Config :: 4;
-    k_ELaunchOptionType_OpenVR :: 5;
-    k_ELaunchOptionType_Server :: 6;
-    k_ELaunchOptionType_Editor :: 7;
-    k_ELaunchOptionType_Manual :: 8;
-    k_ELaunchOptionType_Benchmark :: 9;
-    k_ELaunchOptionType_Option1 :: 10;
-    k_ELaunchOptionType_Option2 :: 11;
-    k_ELaunchOptionType_Option3 :: 12;
-    k_ELaunchOptionType_OculusVR :: 13;
-    k_ELaunchOptionType_OpenVROverlay :: 14;
-    k_ELaunchOptionType_OSVR :: 15;
-    k_ELaunchOptionType_Dialog :: 1000;
-}
-
-EVRHMDType :: enum s32 {
-    k_eEVRHMDType_None :: -1;
-    k_eEVRHMDType_Unknown :: 0;
-    k_eEVRHMDType_HTC_Dev :: 1;
-    k_eEVRHMDType_HTC_VivePre :: 2;
-    k_eEVRHMDType_HTC_Vive :: 3;
-    k_eEVRHMDType_HTC_VivePro :: 4;
-    k_eEVRHMDType_HTC_ViveCosmos :: 5;
-    k_eEVRHMDType_HTC_Unknown :: 20;
-    k_eEVRHMDType_Oculus_DK1 :: 21;
-    k_eEVRHMDType_Oculus_DK2 :: 22;
-    k_eEVRHMDType_Oculus_Rift :: 23;
-    k_eEVRHMDType_Oculus_RiftS :: 24;
-    k_eEVRHMDType_Oculus_Quest :: 25;
-    k_eEVRHMDType_Oculus_Unknown :: 40;
-    k_eEVRHMDType_Acer_Unknown :: 50;
-    k_eEVRHMDType_Acer_WindowsMR :: 51;
-    k_eEVRHMDType_Dell_Unknown :: 60;
-    k_eEVRHMDType_Dell_Visor :: 61;
-    k_eEVRHMDType_Lenovo_Unknown :: 70;
-    k_eEVRHMDType_Lenovo_Explorer :: 71;
-    k_eEVRHMDType_HP_Unknown :: 80;
-    k_eEVRHMDType_HP_WindowsMR :: 81;
-    k_eEVRHMDType_HP_Reverb :: 82;
-    k_eEVRHMDType_HP_ReverbG2 :: 1463;
-    k_eEVRHMDType_Samsung_Unknown :: 90;
-    k_eEVRHMDType_Samsung_Odyssey :: 91;
-    k_eEVRHMDType_Unannounced_Unknown :: 100;
-    k_eEVRHMDType_Unannounced_WindowsMR :: 101;
-    k_eEVRHMDType_vridge :: 110;
-    k_eEVRHMDType_Huawei_Unknown :: 120;
-    k_eEVRHMDType_Huawei_VR2 :: 121;
-    k_eEVRHMDType_Huawei_EndOfRange :: 129;
-    k_eEVRHmdType_Valve_Unknown :: 130;
-    k_eEVRHmdType_Valve_Index :: 131;
-}
-
 EMarketNotAllowedReasonFlags :: enum_flags u32 {
     k_EMarketNotAllowedReason_None :: 0;
     k_EMarketNotAllowedReason_TemporaryFailure :: 1;
@@ -3291,6 +3142,7 @@ EMarketNotAllowedReasonFlags :: enum_flags u32 {
     k_EMarketNotAllowedReason_NewPaymentMethodCannotBeVerified :: 8192;
     k_EMarketNotAllowedReason_NoRecentPurchases :: 16384;
     k_EMarketNotAllowedReason_AcceptedWalletGift :: 32768;
+    k_EMarketNotAllowedReason_TradeCooldown :: 65536;
 }
 
 EDurationControlProgress :: enum s32 {
@@ -3320,24 +3172,13 @@ EDurationControlOnlineState :: enum s32 {
     k_EDurationControlOnlineState_OnlineHighPri :: 3;
 }
 
-EGameSearchErrorCode_t :: enum s32 {
-    k_EGameSearchErrorCode_OK :: 1;
-    k_EGameSearchErrorCode_Failed_Search_Already_In_Progress :: 2;
-    k_EGameSearchErrorCode_Failed_No_Search_In_Progress :: 3;
-    k_EGameSearchErrorCode_Failed_Not_Lobby_Leader :: 4;
-    k_EGameSearchErrorCode_Failed_No_Host_Available :: 5;
-    k_EGameSearchErrorCode_Failed_Search_Params_Invalid :: 6;
-    k_EGameSearchErrorCode_Failed_Offline :: 7;
-    k_EGameSearchErrorCode_Failed_NotAuthorized :: 8;
-    k_EGameSearchErrorCode_Failed_Unknown_Error :: 9;
-}
-
-EPlayerResult_t :: enum s32 {
-    k_EPlayerResultFailedToConnect :: 1;
-    k_EPlayerResultAbandoned :: 2;
-    k_EPlayerResultKicked :: 3;
-    k_EPlayerResultIncomplete :: 4;
-    k_EPlayerResultCompleted :: 5;
+EBetaBranchFlags :: enum s32 {
+    k_EBetaBranch_None :: 0;
+    k_EBetaBranch_Default :: 1;
+    k_EBetaBranch_Available :: 2;
+    k_EBetaBranch_Private :: 4;
+    k_EBetaBranch_Selected :: 8;
+    k_EBetaBranch_Installed :: 16;
 }
 
 ESteamIPv6ConnectivityProtocol :: enum s32 {
@@ -3391,17 +3232,6 @@ EFriendFlags :: enum_flags u32 {
     k_EFriendFlagAll :: 65535;
 }
 
-EUserRestriction :: enum_flags u32 {
-    k_nUserRestrictionNone :: 0;
-    k_nUserRestrictionUnknown :: 1;
-    k_nUserRestrictionAnyChat :: 2;
-    k_nUserRestrictionVoiceChat :: 4;
-    k_nUserRestrictionGroupChat :: 8;
-    k_nUserRestrictionRating :: 16;
-    k_nUserRestrictionGameInvites :: 32;
-    k_nUserRestrictionTrading :: 64;
-}
-
 EOverlayToStoreFlag :: enum s32 {
     k_EOverlayToStoreFlag_None :: 0;
     k_EOverlayToStoreFlag_AddToCart :: 1;
@@ -3411,6 +3241,29 @@ EOverlayToStoreFlag :: enum s32 {
 EActivateGameOverlayToWebPageMode :: enum s32 {
     k_EActivateGameOverlayToWebPageMode_Default :: 0;
     k_EActivateGameOverlayToWebPageMode_Modal :: 1;
+}
+
+ECommunityProfileItemType :: enum s32 {
+    k_ECommunityProfileItemType_AnimatedAvatar :: 0;
+    k_ECommunityProfileItemType_AvatarFrame :: 1;
+    k_ECommunityProfileItemType_ProfileModifier :: 2;
+    k_ECommunityProfileItemType_ProfileBackground :: 3;
+    k_ECommunityProfileItemType_MiniProfileBackground :: 4;
+}
+
+ECommunityProfileItemProperty :: enum s32 {
+    k_ECommunityProfileItemProperty_ImageSmall :: 0;
+    k_ECommunityProfileItemProperty_ImageLarge :: 1;
+    k_ECommunityProfileItemProperty_InternalName :: 2;
+    k_ECommunityProfileItemProperty_Title :: 3;
+    k_ECommunityProfileItemProperty_Description :: 4;
+    k_ECommunityProfileItemProperty_AppID :: 5;
+    k_ECommunityProfileItemProperty_TypeID :: 6;
+    k_ECommunityProfileItemProperty_Class :: 7;
+    k_ECommunityProfileItemProperty_MovieWebM :: 8;
+    k_ECommunityProfileItemProperty_MovieMP4 :: 9;
+    k_ECommunityProfileItemProperty_MovieWebMSmall :: 10;
+    k_ECommunityProfileItemProperty_MovieMP4Small :: 11;
 }
 
 EPersonaChange :: enum_flags u32 {
@@ -3449,11 +3302,36 @@ EGamepadTextInputLineMode :: enum s32 {
     k_EGamepadTextInputLineModeMultipleLines :: 1;
 }
 
+EFloatingGamepadTextInputMode :: enum s32 {
+    k_EFloatingGamepadTextInputModeModeSingleLine :: 0;
+    k_EFloatingGamepadTextInputModeModeMultipleLines :: 1;
+    k_EFloatingGamepadTextInputModeModeEmail :: 2;
+    k_EFloatingGamepadTextInputModeModeNumeric :: 3;
+}
+
 ETextFilteringContext :: enum s32 {
     k_ETextFilteringContextUnknown :: 0;
     k_ETextFilteringContextGameContent :: 1;
     k_ETextFilteringContextChat :: 2;
     k_ETextFilteringContextName :: 3;
+}
+
+ESteamHardwareType :: enum s32 {
+    k_ESteamHardwareTypeNone :: 0;
+    k_ESteamHardwareTypeSteamDeck :: 1;
+    k_ESteamHardwareTypeSteamMachine :: 2;
+    k_ESteamHardwareTypeSteamFrame :: 3;
+}
+
+ESteamHardwareDefaultConfig :: enum s32 {
+    k_ESteamHardwareDefaultConfigNone :: 0;
+    k_ESteamHardwareDefaultConfigLow :: 1;
+    k_ESteamHardwareDefaultConfigMedium :: 2;
+    k_ESteamHardwareDefaultConfigHigh :: 3;
+    k_ESteamHardwareDefaultConfigMax :: 4;
+    k_ESteamHardwareDefaultConfigSteamDeck :: 5;
+    k_ESteamHardwareDefaultConfigSteamMachine :: 6;
+    k_ESteamHardwareDefaultConfigSteamFrame :: 7;
 }
 
 ECheckFileSignature :: enum s32 {
@@ -3553,7 +3431,8 @@ EWorkshopFileType :: enum s32 {
     k_EWorkshopFileTypeSteamworksAccessInvite :: 13;
     k_EWorkshopFileTypeSteamVideo :: 14;
     k_EWorkshopFileTypeGameManagedItem :: 15;
-    k_EWorkshopFileTypeMax :: 16;
+    k_EWorkshopFileTypeClip :: 16;
+    k_EWorkshopFileTypeMax :: 17;
 }
 
 EWorkshopVote :: enum s32 {
@@ -3589,6 +3468,18 @@ EUGCReadAction :: enum s32 {
     k_EUGCRead_Close :: 2;
 }
 
+ERemoteStorageLocalFileChange :: enum s32 {
+    k_ERemoteStorageLocalFileChange_Invalid :: 0;
+    k_ERemoteStorageLocalFileChange_FileUpdated :: 1;
+    k_ERemoteStorageLocalFileChange_FileDeleted :: 2;
+}
+
+ERemoteStorageFilePathType :: enum s32 {
+    k_ERemoteStorageFilePathType_Invalid :: 0;
+    k_ERemoteStorageFilePathType_Absolute :: 1;
+    k_ERemoteStorageFilePathType_APIFilename :: 2;
+}
+
 ELeaderboardDataRequest :: enum s32 {
     k_ELeaderboardDataRequestGlobal :: 0;
     k_ELeaderboardDataRequestGlobalAroundUser :: 1;
@@ -3615,12 +3506,13 @@ ELeaderboardUploadScoreMethod :: enum s32 {
     k_ELeaderboardUploadScoreMethodForceUpdate :: 2;
 }
 
-ERegisterActivationCodeResult :: enum s32 {
-    k_ERegisterActivationCodeResultOK :: 0;
-    k_ERegisterActivationCodeResultFail :: 1;
-    k_ERegisterActivationCodeResultAlreadyRegistered :: 2;
-    k_ERegisterActivationCodeResultTimeout :: 3;
-    k_ERegisterActivationCodeAlreadyOwned :: 4;
+EGamePerformanceSetting :: enum s32 {
+    k_EGamePerformanceSetting_NotSet :: 0;
+    k_EGamePerformanceSetting_Low :: 1;
+    k_EGamePerformanceSetting_Medium :: 2;
+    k_EGamePerformanceSetting_High :: 3;
+    k_EGamePerformanceSetting_Ultra :: 4;
+    k_EGamePerformanceSetting_Custom :: 5;
 }
 
 EP2PSessionError :: enum s32 {
@@ -3704,6 +3596,7 @@ EHTTPStatusCode :: enum s32 {
     k_EHTTPStatusCode304NotModified :: 304;
     k_EHTTPStatusCode305UseProxy :: 305;
     k_EHTTPStatusCode307TemporaryRedirect :: 307;
+    k_EHTTPStatusCode308PermanentRedirect :: 308;
     k_EHTTPStatusCode400BadRequest :: 400;
     k_EHTTPStatusCode401Unauthorized :: 401;
     k_EHTTPStatusCode402PaymentRequired :: 402;
@@ -3723,14 +3616,28 @@ EHTTPStatusCode :: enum s32 {
     k_EHTTPStatusCode416RequestedRangeNotSatisfiable :: 416;
     k_EHTTPStatusCode417ExpectationFailed :: 417;
     k_EHTTPStatusCode4xxUnknown :: 418;
+    k_EHTTPStatusCode421MisdirectedRequest :: 421;
+    k_EHTTPStatusCode422UnprocessableContent :: 422;
+    k_EHTTPStatusCode423Locked :: 423;
+    k_EHTTPStatusCode424FailedDependency :: 424;
+    k_EHTTPStatusCode425TooEarly :: 425;
+    k_EHTTPStatusCode426UpgradeRequired :: 426;
+    k_EHTTPStatusCode428PreconditionRequired :: 428;
     k_EHTTPStatusCode429TooManyRequests :: 429;
+    k_EHTTPStatusCode431RequestHeaderFieldsTooLarge :: 431;
     k_EHTTPStatusCode444ConnectionClosed :: 444;
+    k_EHTTPStatusCode451UnavailableForLegalReasons :: 451;
     k_EHTTPStatusCode500InternalServerError :: 500;
     k_EHTTPStatusCode501NotImplemented :: 501;
     k_EHTTPStatusCode502BadGateway :: 502;
     k_EHTTPStatusCode503ServiceUnavailable :: 503;
     k_EHTTPStatusCode504GatewayTimeout :: 504;
     k_EHTTPStatusCode505HTTPVersionNotSupported :: 505;
+    k_EHTTPStatusCode506VariantAlsoNegotiates :: 506;
+    k_EHTTPStatusCode507InsufficientStorage :: 507;
+    k_EHTTPStatusCode508LoopDetected :: 508;
+    k_EHTTPStatusCode510NotExtended :: 510;
+    k_EHTTPStatusCode511NetworkAuthenticationRequired :: 511;
     k_EHTTPStatusCode5xxUnknown :: 599;
 }
 
@@ -3898,11 +3805,11 @@ EInputActionOrigin :: enum s32 {
     k_EInputActionOrigin_XBoxOne_DPad_West :: 140;
     k_EInputActionOrigin_XBoxOne_DPad_East :: 141;
     k_EInputActionOrigin_XBoxOne_DPad_Move :: 142;
-    k_EInputActionOrigin_XBoxOne_Reserved1 :: 143;
-    k_EInputActionOrigin_XBoxOne_Reserved2 :: 144;
-    k_EInputActionOrigin_XBoxOne_Reserved3 :: 145;
-    k_EInputActionOrigin_XBoxOne_Reserved4 :: 146;
-    k_EInputActionOrigin_XBoxOne_Reserved5 :: 147;
+    k_EInputActionOrigin_XBoxOne_LeftGrip_Lower :: 143;
+    k_EInputActionOrigin_XBoxOne_LeftGrip_Upper :: 144;
+    k_EInputActionOrigin_XBoxOne_RightGrip_Lower :: 145;
+    k_EInputActionOrigin_XBoxOne_RightGrip_Upper :: 146;
+    k_EInputActionOrigin_XBoxOne_Share :: 147;
     k_EInputActionOrigin_XBoxOne_Reserved6 :: 148;
     k_EInputActionOrigin_XBoxOne_Reserved7 :: 149;
     k_EInputActionOrigin_XBoxOne_Reserved8 :: 150;
@@ -4003,10 +3910,10 @@ EInputActionOrigin :: enum s32 {
     k_EInputActionOrigin_Switch_LeftGrip_Upper :: 245;
     k_EInputActionOrigin_Switch_RightGrip_Lower :: 246;
     k_EInputActionOrigin_Switch_RightGrip_Upper :: 247;
-    k_EInputActionOrigin_Switch_Reserved11 :: 248;
-    k_EInputActionOrigin_Switch_Reserved12 :: 249;
-    k_EInputActionOrigin_Switch_Reserved13 :: 250;
-    k_EInputActionOrigin_Switch_Reserved14 :: 251;
+    k_EInputActionOrigin_Switch_JoyConButton_N :: 248;
+    k_EInputActionOrigin_Switch_JoyConButton_E :: 249;
+    k_EInputActionOrigin_Switch_JoyConButton_S :: 250;
+    k_EInputActionOrigin_Switch_JoyConButton_W :: 251;
     k_EInputActionOrigin_Switch_Reserved15 :: 252;
     k_EInputActionOrigin_Switch_Reserved16 :: 253;
     k_EInputActionOrigin_Switch_Reserved17 :: 254;
@@ -4068,10 +3975,10 @@ EInputActionOrigin :: enum s32 {
     k_EInputActionOrigin_PS5_Gyro_Yaw :: 310;
     k_EInputActionOrigin_PS5_Gyro_Roll :: 311;
     k_EInputActionOrigin_PS5_DPad_Move :: 312;
-    k_EInputActionOrigin_PS5_Reserved1 :: 313;
-    k_EInputActionOrigin_PS5_Reserved2 :: 314;
-    k_EInputActionOrigin_PS5_Reserved3 :: 315;
-    k_EInputActionOrigin_PS5_Reserved4 :: 316;
+    k_EInputActionOrigin_PS5_LeftGrip :: 313;
+    k_EInputActionOrigin_PS5_RightGrip :: 314;
+    k_EInputActionOrigin_PS5_LeftFn :: 315;
+    k_EInputActionOrigin_PS5_RightFn :: 316;
     k_EInputActionOrigin_PS5_Reserved5 :: 317;
     k_EInputActionOrigin_PS5_Reserved6 :: 318;
     k_EInputActionOrigin_PS5_Reserved7 :: 319;
@@ -4088,7 +3995,369 @@ EInputActionOrigin :: enum s32 {
     k_EInputActionOrigin_PS5_Reserved18 :: 330;
     k_EInputActionOrigin_PS5_Reserved19 :: 331;
     k_EInputActionOrigin_PS5_Reserved20 :: 332;
-    k_EInputActionOrigin_Count :: 333;
+    k_EInputActionOrigin_SteamDeck_A :: 333;
+    k_EInputActionOrigin_SteamDeck_B :: 334;
+    k_EInputActionOrigin_SteamDeck_X :: 335;
+    k_EInputActionOrigin_SteamDeck_Y :: 336;
+    k_EInputActionOrigin_SteamDeck_L1 :: 337;
+    k_EInputActionOrigin_SteamDeck_R1 :: 338;
+    k_EInputActionOrigin_SteamDeck_Menu :: 339;
+    k_EInputActionOrigin_SteamDeck_View :: 340;
+    k_EInputActionOrigin_SteamDeck_LeftPad_Touch :: 341;
+    k_EInputActionOrigin_SteamDeck_LeftPad_Swipe :: 342;
+    k_EInputActionOrigin_SteamDeck_LeftPad_Click :: 343;
+    k_EInputActionOrigin_SteamDeck_LeftPad_DPadNorth :: 344;
+    k_EInputActionOrigin_SteamDeck_LeftPad_DPadSouth :: 345;
+    k_EInputActionOrigin_SteamDeck_LeftPad_DPadWest :: 346;
+    k_EInputActionOrigin_SteamDeck_LeftPad_DPadEast :: 347;
+    k_EInputActionOrigin_SteamDeck_RightPad_Touch :: 348;
+    k_EInputActionOrigin_SteamDeck_RightPad_Swipe :: 349;
+    k_EInputActionOrigin_SteamDeck_RightPad_Click :: 350;
+    k_EInputActionOrigin_SteamDeck_RightPad_DPadNorth :: 351;
+    k_EInputActionOrigin_SteamDeck_RightPad_DPadSouth :: 352;
+    k_EInputActionOrigin_SteamDeck_RightPad_DPadWest :: 353;
+    k_EInputActionOrigin_SteamDeck_RightPad_DPadEast :: 354;
+    k_EInputActionOrigin_SteamDeck_L2_SoftPull :: 355;
+    k_EInputActionOrigin_SteamDeck_L2 :: 356;
+    k_EInputActionOrigin_SteamDeck_R2_SoftPull :: 357;
+    k_EInputActionOrigin_SteamDeck_R2 :: 358;
+    k_EInputActionOrigin_SteamDeck_LeftStick_Move :: 359;
+    k_EInputActionOrigin_SteamDeck_L3 :: 360;
+    k_EInputActionOrigin_SteamDeck_LeftStick_DPadNorth :: 361;
+    k_EInputActionOrigin_SteamDeck_LeftStick_DPadSouth :: 362;
+    k_EInputActionOrigin_SteamDeck_LeftStick_DPadWest :: 363;
+    k_EInputActionOrigin_SteamDeck_LeftStick_DPadEast :: 364;
+    k_EInputActionOrigin_SteamDeck_LeftStick_Touch :: 365;
+    k_EInputActionOrigin_SteamDeck_RightStick_Move :: 366;
+    k_EInputActionOrigin_SteamDeck_R3 :: 367;
+    k_EInputActionOrigin_SteamDeck_RightStick_DPadNorth :: 368;
+    k_EInputActionOrigin_SteamDeck_RightStick_DPadSouth :: 369;
+    k_EInputActionOrigin_SteamDeck_RightStick_DPadWest :: 370;
+    k_EInputActionOrigin_SteamDeck_RightStick_DPadEast :: 371;
+    k_EInputActionOrigin_SteamDeck_RightStick_Touch :: 372;
+    k_EInputActionOrigin_SteamDeck_L4 :: 373;
+    k_EInputActionOrigin_SteamDeck_R4 :: 374;
+    k_EInputActionOrigin_SteamDeck_L5 :: 375;
+    k_EInputActionOrigin_SteamDeck_R5 :: 376;
+    k_EInputActionOrigin_SteamDeck_DPad_Move :: 377;
+    k_EInputActionOrigin_SteamDeck_DPad_North :: 378;
+    k_EInputActionOrigin_SteamDeck_DPad_South :: 379;
+    k_EInputActionOrigin_SteamDeck_DPad_West :: 380;
+    k_EInputActionOrigin_SteamDeck_DPad_East :: 381;
+    k_EInputActionOrigin_SteamDeck_Gyro_Move :: 382;
+    k_EInputActionOrigin_SteamDeck_Gyro_Pitch :: 383;
+    k_EInputActionOrigin_SteamDeck_Gyro_Yaw :: 384;
+    k_EInputActionOrigin_SteamDeck_Gyro_Roll :: 385;
+    k_EInputActionOrigin_SteamDeck_Reserved1 :: 386;
+    k_EInputActionOrigin_SteamDeck_Reserved2 :: 387;
+    k_EInputActionOrigin_SteamDeck_Reserved3 :: 388;
+    k_EInputActionOrigin_SteamDeck_Reserved4 :: 389;
+    k_EInputActionOrigin_SteamDeck_Reserved5 :: 390;
+    k_EInputActionOrigin_SteamDeck_Reserved6 :: 391;
+    k_EInputActionOrigin_SteamDeck_Reserved7 :: 392;
+    k_EInputActionOrigin_SteamDeck_Reserved8 :: 393;
+    k_EInputActionOrigin_SteamDeck_Reserved9 :: 394;
+    k_EInputActionOrigin_SteamDeck_Reserved10 :: 395;
+    k_EInputActionOrigin_SteamDeck_Reserved11 :: 396;
+    k_EInputActionOrigin_SteamDeck_Reserved12 :: 397;
+    k_EInputActionOrigin_SteamDeck_Reserved13 :: 398;
+    k_EInputActionOrigin_SteamDeck_Reserved14 :: 399;
+    k_EInputActionOrigin_SteamDeck_Reserved15 :: 400;
+    k_EInputActionOrigin_SteamDeck_Reserved16 :: 401;
+    k_EInputActionOrigin_SteamDeck_Reserved17 :: 402;
+    k_EInputActionOrigin_SteamDeck_Reserved18 :: 403;
+    k_EInputActionOrigin_SteamDeck_Reserved19 :: 404;
+    k_EInputActionOrigin_SteamDeck_Reserved20 :: 405;
+    k_EInputActionOrigin_Horipad_M1 :: 406;
+    k_EInputActionOrigin_Horipad_M2 :: 407;
+    k_EInputActionOrigin_Horipad_L4 :: 408;
+    k_EInputActionOrigin_Horipad_R4 :: 409;
+    k_EInputActionOrigin_LenovoLegionGo_A :: 410;
+    k_EInputActionOrigin_LenovoLegionGo_B :: 411;
+    k_EInputActionOrigin_LenovoLegionGo_X :: 412;
+    k_EInputActionOrigin_LenovoLegionGo_Y :: 413;
+    k_EInputActionOrigin_LenovoLegionGo_LB :: 414;
+    k_EInputActionOrigin_LenovoLegionGo_RB :: 415;
+    k_EInputActionOrigin_LenovoLegionGo_Menu :: 416;
+    k_EInputActionOrigin_LenovoLegionGo_View :: 417;
+    k_EInputActionOrigin_LenovoLegionGo_LeftPad_Touch :: 418;
+    k_EInputActionOrigin_LenovoLegionGo_LeftPad_Swipe :: 419;
+    k_EInputActionOrigin_LenovoLegionGo_LeftPad_Click :: 420;
+    k_EInputActionOrigin_LenovoLegionGo_LeftPad_DPadNorth :: 421;
+    k_EInputActionOrigin_LenovoLegionGo_LeftPad_DPadSouth :: 422;
+    k_EInputActionOrigin_LenovoLegionGo_LeftPad_DPadWest :: 423;
+    k_EInputActionOrigin_LenovoLegionGo_LeftPad_DPadEast :: 424;
+    k_EInputActionOrigin_LenovoLegionGo_RightPad_Touch :: 425;
+    k_EInputActionOrigin_LenovoLegionGo_RightPad_Swipe :: 426;
+    k_EInputActionOrigin_LenovoLegionGo_RightPad_Click :: 427;
+    k_EInputActionOrigin_LenovoLegionGo_RightPad_DPadNorth :: 428;
+    k_EInputActionOrigin_LenovoLegionGo_RightPad_DPadSouth :: 429;
+    k_EInputActionOrigin_LenovoLegionGo_RightPad_DPadWest :: 430;
+    k_EInputActionOrigin_LenovoLegionGo_RightPad_DPadEast :: 431;
+    k_EInputActionOrigin_LenovoLegionGo_LT_SoftPull :: 432;
+    k_EInputActionOrigin_LenovoLegionGo_LT :: 433;
+    k_EInputActionOrigin_LenovoLegionGo_RT_SoftPull :: 434;
+    k_EInputActionOrigin_LenovoLegionGo_RT :: 435;
+    k_EInputActionOrigin_LenovoLegionGo_LeftStick_Move :: 436;
+    k_EInputActionOrigin_LenovoLegionGo_LS :: 437;
+    k_EInputActionOrigin_LenovoLegionGo_LeftStick_DPadNorth :: 438;
+    k_EInputActionOrigin_LenovoLegionGo_LeftStick_DPadSouth :: 439;
+    k_EInputActionOrigin_LenovoLegionGo_LeftStick_DPadWest :: 440;
+    k_EInputActionOrigin_LenovoLegionGo_LeftStick_DPadEast :: 441;
+    k_EInputActionOrigin_LenovoLegionGo_RightStick_Move :: 442;
+    k_EInputActionOrigin_LenovoLegionGo_RS :: 443;
+    k_EInputActionOrigin_LenovoLegionGo_RightStick_DPadNorth :: 444;
+    k_EInputActionOrigin_LenovoLegionGo_RightStick_DPadSouth :: 445;
+    k_EInputActionOrigin_LenovoLegionGo_RightStick_DPadWest :: 446;
+    k_EInputActionOrigin_LenovoLegionGo_RightStick_DPadEast :: 447;
+    k_EInputActionOrigin_LenovoLegionGo_Y1 :: 448;
+    k_EInputActionOrigin_LenovoLegionGo_Y2 :: 449;
+    k_EInputActionOrigin_LenovoLegionGo_DPad_Move :: 450;
+    k_EInputActionOrigin_LenovoLegionGo_DPad_North :: 451;
+    k_EInputActionOrigin_LenovoLegionGo_DPad_South :: 452;
+    k_EInputActionOrigin_LenovoLegionGo_DPad_West :: 453;
+    k_EInputActionOrigin_LenovoLegionGo_DPad_East :: 454;
+    k_EInputActionOrigin_LenovoLegionGo_Gyro_Move :: 455;
+    k_EInputActionOrigin_LenovoLegionGo_Gyro_Pitch :: 456;
+    k_EInputActionOrigin_LenovoLegionGo_Gyro_Yaw :: 457;
+    k_EInputActionOrigin_LenovoLegionGo_Gyro_Roll :: 458;
+    k_EInputActionOrigin_LenovoLegionGo_Reserved1 :: 459;
+    k_EInputActionOrigin_LenovoLegionGo_Reserved2 :: 460;
+    k_EInputActionOrigin_LenovoLegionGo_Reserved3 :: 461;
+    k_EInputActionOrigin_LenovoLegionGo_Reserved4 :: 462;
+    k_EInputActionOrigin_LenovoLegionGo_Reserved5 :: 463;
+    k_EInputActionOrigin_LenovoLegionGo_Reserved6 :: 464;
+    k_EInputActionOrigin_LenovoLegionGo_Reserved7 :: 465;
+    k_EInputActionOrigin_LenovoLegionGo_Reserved8 :: 466;
+    k_EInputActionOrigin_LenovoLegionGo_Reserved9 :: 467;
+    k_EInputActionOrigin_LenovoLegionGo_Reserved10 :: 468;
+    k_EInputActionOrigin_LenovoLegionGo_Reserved11 :: 469;
+    k_EInputActionOrigin_LenovoLegionGo_Reserved12 :: 470;
+    k_EInputActionOrigin_LenovoLegionGo_Reserved13 :: 471;
+    k_EInputActionOrigin_LenovoLegionGo_Reserved14 :: 472;
+    k_EInputActionOrigin_LenovoLegionGo_Reserved15 :: 473;
+    k_EInputActionOrigin_LenovoLegionGo_Reserved16 :: 474;
+    k_EInputActionOrigin_LenovoLegionGo_Reserved17 :: 475;
+    k_EInputActionOrigin_LenovoLegionGo_Reserved18 :: 476;
+    k_EInputActionOrigin_LenovoLegionGo_Reserved19 :: 477;
+    k_EInputActionOrigin_LenovoLegionGo_Reserved20 :: 478;
+    k_EInputActionOrigin_Generic_L4 :: 479;
+    k_EInputActionOrigin_Generic_R4 :: 480;
+    k_EInputActionOrigin_Generic_L5 :: 481;
+    k_EInputActionOrigin_Generic_R5 :: 482;
+    k_EInputActionOrigin_Generic_PL :: 483;
+    k_EInputActionOrigin_Generic_PR :: 484;
+    k_EInputActionOrigin_Generic_C :: 485;
+    k_EInputActionOrigin_Generic_Z :: 486;
+    k_EInputActionOrigin_Generic_MISC1 :: 487;
+    k_EInputActionOrigin_Generic_MISC2 :: 488;
+    k_EInputActionOrigin_Generic_MISC3 :: 489;
+    k_EInputActionOrigin_Generic_MISC4 :: 490;
+    k_EInputActionOrigin_Generic_MISC5 :: 491;
+    k_EInputActionOrigin_Generic_MISC6 :: 492;
+    k_EInputActionOrigin_Generic_MISC7 :: 493;
+    k_EInputActionOrigin_Generic_MISC8 :: 494;
+    k_EInputActionOrigin_Switch2_A :: 495;
+    k_EInputActionOrigin_Switch2_B :: 496;
+    k_EInputActionOrigin_Switch2_X :: 497;
+    k_EInputActionOrigin_Switch2_Y :: 498;
+    k_EInputActionOrigin_Switch2_LeftBumper :: 499;
+    k_EInputActionOrigin_Switch2_RightBumper :: 500;
+    k_EInputActionOrigin_Switch2_Plus :: 501;
+    k_EInputActionOrigin_Switch2_Minus :: 502;
+    k_EInputActionOrigin_Switch2_Capture :: 503;
+    k_EInputActionOrigin_Switch2_LeftTrigger_Pull :: 504;
+    k_EInputActionOrigin_Switch2_LeftTrigger_Click :: 505;
+    k_EInputActionOrigin_Switch2_RightTrigger_Pull :: 506;
+    k_EInputActionOrigin_Switch2_RightTrigger_Click :: 507;
+    k_EInputActionOrigin_Switch2_LeftStick_Move :: 508;
+    k_EInputActionOrigin_Switch2_LeftStick_Click :: 509;
+    k_EInputActionOrigin_Switch2_LeftStick_DPadNorth :: 510;
+    k_EInputActionOrigin_Switch2_LeftStick_DPadSouth :: 511;
+    k_EInputActionOrigin_Switch2_LeftStick_DPadWest :: 512;
+    k_EInputActionOrigin_Switch2_LeftStick_DPadEast :: 513;
+    k_EInputActionOrigin_Switch2_RightStick_Move :: 514;
+    k_EInputActionOrigin_Switch2_RightStick_Click :: 515;
+    k_EInputActionOrigin_Switch2_RightStick_DPadNorth :: 516;
+    k_EInputActionOrigin_Switch2_RightStick_DPadSouth :: 517;
+    k_EInputActionOrigin_Switch2_RightStick_DPadWest :: 518;
+    k_EInputActionOrigin_Switch2_RightStick_DPadEast :: 519;
+    k_EInputActionOrigin_Switch2_DPad_Move :: 520;
+    k_EInputActionOrigin_Switch2_DPad_North :: 521;
+    k_EInputActionOrigin_Switch2_DPad_South :: 522;
+    k_EInputActionOrigin_Switch2_DPad_West :: 523;
+    k_EInputActionOrigin_Switch2_DPad_East :: 524;
+    k_EInputActionOrigin_Switch2_ProGyro_Move :: 525;
+    k_EInputActionOrigin_Switch2_ProGyro_Pitch :: 526;
+    k_EInputActionOrigin_Switch2_ProGyro_Yaw :: 527;
+    k_EInputActionOrigin_Switch2_ProGyro_Roll :: 528;
+    k_EInputActionOrigin_Switch2_GL :: 529;
+    k_EInputActionOrigin_Switch2_GR :: 530;
+    k_EInputActionOrigin_Switch2_C :: 531;
+    k_EInputActionOrigin_Switch2_Reserved1 :: 532;
+    k_EInputActionOrigin_Switch2_Reserved2 :: 533;
+    k_EInputActionOrigin_Switch2_Reserved3 :: 534;
+    k_EInputActionOrigin_Switch2_Reserved4 :: 535;
+    k_EInputActionOrigin_Switch2_Reserved5 :: 536;
+    k_EInputActionOrigin_Switch2_Reserved6 :: 537;
+    k_EInputActionOrigin_Switch2_Reserved7 :: 538;
+    k_EInputActionOrigin_Switch2_Reserved8 :: 539;
+    k_EInputActionOrigin_Switch2_Reserved9 :: 540;
+    k_EInputActionOrigin_Switch2_Reserved10 :: 541;
+    k_EInputActionOrigin_SteamController2026_A :: 542;
+    k_EInputActionOrigin_SteamController2026_B :: 543;
+    k_EInputActionOrigin_SteamController2026_X :: 544;
+    k_EInputActionOrigin_SteamController2026_Y :: 545;
+    k_EInputActionOrigin_SteamController2026_L1 :: 546;
+    k_EInputActionOrigin_SteamController2026_R1 :: 547;
+    k_EInputActionOrigin_SteamController2026_Menu :: 548;
+    k_EInputActionOrigin_SteamController2026_View :: 549;
+    k_EInputActionOrigin_SteamController2026_LeftPad_Touch :: 550;
+    k_EInputActionOrigin_SteamController2026_LeftPad_Swipe :: 551;
+    k_EInputActionOrigin_SteamController2026_LeftPad_Click :: 552;
+    k_EInputActionOrigin_SteamController2026_LeftPad_DPadNorth :: 553;
+    k_EInputActionOrigin_SteamController2026_LeftPad_DPadSouth :: 554;
+    k_EInputActionOrigin_SteamController2026_LeftPad_DPadWest :: 555;
+    k_EInputActionOrigin_SteamController2026_LeftPad_DPadEast :: 556;
+    k_EInputActionOrigin_SteamController2026_RightPad_Touch :: 557;
+    k_EInputActionOrigin_SteamController2026_RightPad_Swipe :: 558;
+    k_EInputActionOrigin_SteamController2026_RightPad_Click :: 559;
+    k_EInputActionOrigin_SteamController2026_RightPad_DPadNorth :: 560;
+    k_EInputActionOrigin_SteamController2026_RightPad_DPadSouth :: 561;
+    k_EInputActionOrigin_SteamController2026_RightPad_DPadWest :: 562;
+    k_EInputActionOrigin_SteamController2026_RightPad_DPadEast :: 563;
+    k_EInputActionOrigin_SteamController2026_L2_SoftPull :: 564;
+    k_EInputActionOrigin_SteamController2026_L2 :: 565;
+    k_EInputActionOrigin_SteamController2026_R2_SoftPull :: 566;
+    k_EInputActionOrigin_SteamController2026_R2 :: 567;
+    k_EInputActionOrigin_SteamController2026_LeftStick_Move :: 568;
+    k_EInputActionOrigin_SteamController2026_L3 :: 569;
+    k_EInputActionOrigin_SteamController2026_LeftStick_DPadNorth :: 570;
+    k_EInputActionOrigin_SteamController2026_LeftStick_DPadSouth :: 571;
+    k_EInputActionOrigin_SteamController2026_LeftStick_DPadWest :: 572;
+    k_EInputActionOrigin_SteamController2026_LeftStick_DPadEast :: 573;
+    k_EInputActionOrigin_SteamController2026_LeftStick_Touch :: 574;
+    k_EInputActionOrigin_SteamController2026_RightStick_Move :: 575;
+    k_EInputActionOrigin_SteamController2026_R3 :: 576;
+    k_EInputActionOrigin_SteamController2026_RightStick_DPadNorth :: 577;
+    k_EInputActionOrigin_SteamController2026_RightStick_DPadSouth :: 578;
+    k_EInputActionOrigin_SteamController2026_RightStick_DPadWest :: 579;
+    k_EInputActionOrigin_SteamController2026_RightStick_DPadEast :: 580;
+    k_EInputActionOrigin_SteamController2026_RightStick_Touch :: 581;
+    k_EInputActionOrigin_SteamController2026_L4 :: 582;
+    k_EInputActionOrigin_SteamController2026_R4 :: 583;
+    k_EInputActionOrigin_SteamController2026_L5 :: 584;
+    k_EInputActionOrigin_SteamController2026_R5 :: 585;
+    k_EInputActionOrigin_SteamController2026_DPad_Move :: 586;
+    k_EInputActionOrigin_SteamController2026_DPad_North :: 587;
+    k_EInputActionOrigin_SteamController2026_DPad_South :: 588;
+    k_EInputActionOrigin_SteamController2026_DPad_West :: 589;
+    k_EInputActionOrigin_SteamController2026_DPad_East :: 590;
+    k_EInputActionOrigin_SteamController2026_Gyro_Move :: 591;
+    k_EInputActionOrigin_SteamController2026_Gyro_Pitch :: 592;
+    k_EInputActionOrigin_SteamController2026_Gyro_Yaw :: 593;
+    k_EInputActionOrigin_SteamController2026_Gyro_Roll :: 594;
+    k_EInputActionOrigin_SteamController2026_LGrip :: 595;
+    k_EInputActionOrigin_SteamController2026_RGrip :: 596;
+    k_EInputActionOrigin_SteamController2026_Reserved1 :: 597;
+    k_EInputActionOrigin_SteamController2026_Reserved2 :: 598;
+    k_EInputActionOrigin_SteamController2026_Reserved3 :: 599;
+    k_EInputActionOrigin_SteamController2026_Reserved4 :: 600;
+    k_EInputActionOrigin_SteamController2026_Reserved5 :: 601;
+    k_EInputActionOrigin_SteamController2026_Reserved6 :: 602;
+    k_EInputActionOrigin_SteamController2026_Reserved7 :: 603;
+    k_EInputActionOrigin_SteamController2026_Reserved8 :: 604;
+    k_EInputActionOrigin_SteamController2026_Reserved9 :: 605;
+    k_EInputActionOrigin_SteamController2026_Reserved10 :: 606;
+    k_EInputActionOrigin_SteamController2026_Reserved11 :: 607;
+    k_EInputActionOrigin_SteamController2026_Reserved12 :: 608;
+    k_EInputActionOrigin_SteamController2026_Reserved13 :: 609;
+    k_EInputActionOrigin_SteamController2026_Reserved14 :: 610;
+    k_EInputActionOrigin_SteamController2026_Reserved15 :: 611;
+    k_EInputActionOrigin_SteamController2026_Reserved16 :: 612;
+    k_EInputActionOrigin_SteamController2026_Reserved17 :: 613;
+    k_EInputActionOrigin_SteamController2026_Reserved18 :: 614;
+    k_EInputActionOrigin_SteamController2026_Reserved19 :: 615;
+    k_EInputActionOrigin_SteamController2026_Reserved20 :: 616;
+    k_EInputActionOrigin_SteamFrameController_A_Click :: 617;
+    k_EInputActionOrigin_SteamFrameController_A_Touch :: 618;
+    k_EInputActionOrigin_SteamFrameController_B_Click :: 619;
+    k_EInputActionOrigin_SteamFrameController_B_Touch :: 620;
+    k_EInputActionOrigin_SteamFrameController_X_Click :: 621;
+    k_EInputActionOrigin_SteamFrameController_X_Touch :: 622;
+    k_EInputActionOrigin_SteamFrameController_Y_Click :: 623;
+    k_EInputActionOrigin_SteamFrameController_Y_Touch :: 624;
+    k_EInputActionOrigin_SteamFrameController_LeftTrigger_Pull :: 625;
+    k_EInputActionOrigin_SteamFrameController_LeftTrigger_Click :: 626;
+    k_EInputActionOrigin_SteamFrameController_LeftTrigger_Touch :: 627;
+    k_EInputActionOrigin_SteamFrameController_RightTrigger_Pull :: 628;
+    k_EInputActionOrigin_SteamFrameController_RightTrigger_Click :: 629;
+    k_EInputActionOrigin_SteamFrameController_RightTrigger_Touch :: 630;
+    k_EInputActionOrigin_SteamFrameController_Menu_Click :: 631;
+    k_EInputActionOrigin_SteamFrameController_Menu_Touch :: 632;
+    k_EInputActionOrigin_SteamFrameController_View_Click :: 633;
+    k_EInputActionOrigin_SteamFrameController_View_Touch :: 634;
+    k_EInputActionOrigin_SteamFrameController_LeftBumper_Click :: 635;
+    k_EInputActionOrigin_SteamFrameController_LeftBumper_Touch :: 636;
+    k_EInputActionOrigin_SteamFrameController_RightBumper_Click :: 637;
+    k_EInputActionOrigin_SteamFrameController_RightBumper_Touch :: 638;
+    k_EInputActionOrigin_SteamFrameController_LeftStick_Move :: 639;
+    k_EInputActionOrigin_SteamFrameController_LeftStick_Click :: 640;
+    k_EInputActionOrigin_SteamFrameController_LeftStick_DPadNorth :: 641;
+    k_EInputActionOrigin_SteamFrameController_LeftStick_DPadSouth :: 642;
+    k_EInputActionOrigin_SteamFrameController_LeftStick_DPadWest :: 643;
+    k_EInputActionOrigin_SteamFrameController_LeftStick_DPadEast :: 644;
+    k_EInputActionOrigin_SteamFrameController_LeftStick_Touch :: 645;
+    k_EInputActionOrigin_SteamFrameController_RightStick_Move :: 646;
+    k_EInputActionOrigin_SteamFrameController_RightStick_Click :: 647;
+    k_EInputActionOrigin_SteamFrameController_RightStick_DPadNorth :: 648;
+    k_EInputActionOrigin_SteamFrameController_RightStick_DPadSouth :: 649;
+    k_EInputActionOrigin_SteamFrameController_RightStick_DPadWest :: 650;
+    k_EInputActionOrigin_SteamFrameController_RightStick_DPadEast :: 651;
+    k_EInputActionOrigin_SteamFrameController_RightStick_Touch :: 652;
+    k_EInputActionOrigin_SteamFrameController_DPad_Move :: 653;
+    k_EInputActionOrigin_SteamFrameController_DPad_North :: 654;
+    k_EInputActionOrigin_SteamFrameController_DPad_South :: 655;
+    k_EInputActionOrigin_SteamFrameController_DPad_West :: 656;
+    k_EInputActionOrigin_SteamFrameController_DPad_East :: 657;
+    k_EInputActionOrigin_SteamFrameController_DPad_Touch :: 658;
+    k_EInputActionOrigin_SteamFrameController_LeftGyro_Move :: 659;
+    k_EInputActionOrigin_SteamFrameController_LeftGyro_Pitch :: 660;
+    k_EInputActionOrigin_SteamFrameController_LeftGyro_Yaw :: 661;
+    k_EInputActionOrigin_SteamFrameController_LeftGyro_Roll :: 662;
+    k_EInputActionOrigin_SteamFrameController_RightGyro_Move :: 663;
+    k_EInputActionOrigin_SteamFrameController_RightGyro_Pitch :: 664;
+    k_EInputActionOrigin_SteamFrameController_RightGyro_Yaw :: 665;
+    k_EInputActionOrigin_SteamFrameController_RightGyro_Roll :: 666;
+    k_EInputActionOrigin_SteamFrameController_LeftGrip_Pull :: 667;
+    k_EInputActionOrigin_SteamFrameController_LeftGrip_Click :: 668;
+    k_EInputActionOrigin_SteamFrameController_LeftGrip_Touch :: 669;
+    k_EInputActionOrigin_SteamFrameController_RightGrip_Pull :: 670;
+    k_EInputActionOrigin_SteamFrameController_RightGrip_Click :: 671;
+    k_EInputActionOrigin_SteamFrameController_RightGrip_Touch :: 672;
+    k_EInputActionOrigin_SteamFrameController_LeftThumbrest_Touch :: 673;
+    k_EInputActionOrigin_SteamFrameController_RightThumbrest_Touch :: 674;
+    k_EInputActionOrigin_SteamFrameController_Reserved1 :: 675;
+    k_EInputActionOrigin_SteamFrameController_Reserved2 :: 676;
+    k_EInputActionOrigin_SteamFrameController_Reserved3 :: 677;
+    k_EInputActionOrigin_SteamFrameController_Reserved4 :: 678;
+    k_EInputActionOrigin_SteamFrameController_Reserved5 :: 679;
+    k_EInputActionOrigin_SteamFrameController_Reserved6 :: 680;
+    k_EInputActionOrigin_SteamFrameController_Reserved7 :: 681;
+    k_EInputActionOrigin_SteamFrameController_Reserved8 :: 682;
+    k_EInputActionOrigin_SteamFrameController_Reserved9 :: 683;
+    k_EInputActionOrigin_SteamFrameController_Reserved10 :: 684;
+    k_EInputActionOrigin_SteamFrameController_Reserved11 :: 685;
+    k_EInputActionOrigin_SteamFrameController_Reserved12 :: 686;
+    k_EInputActionOrigin_SteamFrameController_Reserved13 :: 687;
+    k_EInputActionOrigin_SteamFrameController_Reserved14 :: 688;
+    k_EInputActionOrigin_SteamFrameController_Reserved15 :: 689;
+    k_EInputActionOrigin_SteamFrameController_Reserved16 :: 690;
+    k_EInputActionOrigin_SteamFrameController_Reserved17 :: 691;
+    k_EInputActionOrigin_SteamFrameController_Reserved18 :: 692;
+    k_EInputActionOrigin_SteamFrameController_Reserved19 :: 693;
+    k_EInputActionOrigin_SteamFrameController_Reserved20 :: 694;
+    k_EInputActionOrigin_Count :: 695;
     k_EInputActionOrigin_MaximumPossibleValue :: 32767;
 }
 
@@ -4127,6 +4396,22 @@ EXboxOrigin :: enum s32 {
 ESteamControllerPad :: enum s32 {
     k_ESteamControllerPad_Left :: 0;
     k_ESteamControllerPad_Right :: 1;
+    k_ESteamControllerPad_Both :: 2;
+    k_ESteamControllerGrip_Left :: 3;
+    k_ESteamControllerGrip_Right :: 4;
+    k_ESteamControllerGrip_Both :: 5;
+}
+
+EControllerHapticLocation :: enum s32 {
+    k_EControllerHapticLocation_Left :: 1;
+    k_EControllerHapticLocation_Right :: 2;
+    k_EControllerHapticLocation_Both :: 3;
+}
+
+EControllerHapticType :: enum s32 {
+    k_EControllerHapticType_Off :: 0;
+    k_EControllerHapticType_Tick :: 1;
+    k_EControllerHapticType_Click :: 2;
 }
 
 ESteamInputType :: enum s32 {
@@ -4144,13 +4429,46 @@ ESteamInputType :: enum s32 {
     k_ESteamInputType_MobileTouch :: 11;
     k_ESteamInputType_PS3Controller :: 12;
     k_ESteamInputType_PS5Controller :: 13;
-    k_ESteamInputType_Count :: 14;
+    k_ESteamInputType_SteamDeckController :: 14;
+    k_ESteamInputType_SteamOSHandheld :: 15;
+    k_ESteamInputType_Switch2ProController :: 16;
+    k_ESteamInputType_SteamController2026 :: 17;
+    k_ESteamInputType_SteamFrameControllerPair :: 18;
+    k_ESteamInputType_Count :: 19;
     k_ESteamInputType_MaximumPossibleValue :: 255;
+}
+
+ESteamInputConfigurationEnableType :: enum s32 {
+    k_ESteamInputConfigurationEnableType_None :: 0;
+    k_ESteamInputConfigurationEnableType_Playstation :: 1;
+    k_ESteamInputConfigurationEnableType_Xbox :: 2;
+    k_ESteamInputConfigurationEnableType_Generic :: 4;
+    k_ESteamInputConfigurationEnableType_Switch :: 8;
 }
 
 ESteamInputLEDFlag :: enum s32 {
     k_ESteamInputLEDFlag_SetColor :: 0;
     k_ESteamInputLEDFlag_RestoreUserDefault :: 1;
+}
+
+ESteamInputGlyphSize :: enum s32 {
+    k_ESteamInputGlyphSize_Small :: 0;
+    k_ESteamInputGlyphSize_Medium :: 1;
+    k_ESteamInputGlyphSize_Large :: 2;
+    k_ESteamInputGlyphSize_Count :: 3;
+}
+
+ESteamInputGlyphStyle :: enum s32 {
+    ESteamInputGlyphStyle_Knockout :: 0;
+    ESteamInputGlyphStyle_Light :: 1;
+    ESteamInputGlyphStyle_Dark :: 2;
+    ESteamInputGlyphStyle_NeutralColorABXY :: 16;
+    ESteamInputGlyphStyle_SolidABXY :: 32;
+}
+
+ESteamInputActionEventType :: enum s32 {
+    ESteamInputActionEventType_DigitalAction :: 0;
+    ESteamInputActionEventType_AnalogAction :: 1;
 }
 
 EControllerActionOrigin :: enum s32 {
@@ -4454,7 +4772,382 @@ EControllerActionOrigin :: enum s32 {
     k_EControllerActionOrigin_PS5_Gyro_Pitch :: 297;
     k_EControllerActionOrigin_PS5_Gyro_Yaw :: 298;
     k_EControllerActionOrigin_PS5_Gyro_Roll :: 299;
-    k_EControllerActionOrigin_Count :: 300;
+    k_EControllerActionOrigin_XBoxOne_LeftGrip_Lower :: 300;
+    k_EControllerActionOrigin_XBoxOne_LeftGrip_Upper :: 301;
+    k_EControllerActionOrigin_XBoxOne_RightGrip_Lower :: 302;
+    k_EControllerActionOrigin_XBoxOne_RightGrip_Upper :: 303;
+    k_EControllerActionOrigin_XBoxOne_Share :: 304;
+    k_EControllerActionOrigin_SteamDeck_A :: 305;
+    k_EControllerActionOrigin_SteamDeck_B :: 306;
+    k_EControllerActionOrigin_SteamDeck_X :: 307;
+    k_EControllerActionOrigin_SteamDeck_Y :: 308;
+    k_EControllerActionOrigin_SteamDeck_L1 :: 309;
+    k_EControllerActionOrigin_SteamDeck_R1 :: 310;
+    k_EControllerActionOrigin_SteamDeck_Menu :: 311;
+    k_EControllerActionOrigin_SteamDeck_View :: 312;
+    k_EControllerActionOrigin_SteamDeck_LeftPad_Touch :: 313;
+    k_EControllerActionOrigin_SteamDeck_LeftPad_Swipe :: 314;
+    k_EControllerActionOrigin_SteamDeck_LeftPad_Click :: 315;
+    k_EControllerActionOrigin_SteamDeck_LeftPad_DPadNorth :: 316;
+    k_EControllerActionOrigin_SteamDeck_LeftPad_DPadSouth :: 317;
+    k_EControllerActionOrigin_SteamDeck_LeftPad_DPadWest :: 318;
+    k_EControllerActionOrigin_SteamDeck_LeftPad_DPadEast :: 319;
+    k_EControllerActionOrigin_SteamDeck_RightPad_Touch :: 320;
+    k_EControllerActionOrigin_SteamDeck_RightPad_Swipe :: 321;
+    k_EControllerActionOrigin_SteamDeck_RightPad_Click :: 322;
+    k_EControllerActionOrigin_SteamDeck_RightPad_DPadNorth :: 323;
+    k_EControllerActionOrigin_SteamDeck_RightPad_DPadSouth :: 324;
+    k_EControllerActionOrigin_SteamDeck_RightPad_DPadWest :: 325;
+    k_EControllerActionOrigin_SteamDeck_RightPad_DPadEast :: 326;
+    k_EControllerActionOrigin_SteamDeck_L2_SoftPull :: 327;
+    k_EControllerActionOrigin_SteamDeck_L2 :: 328;
+    k_EControllerActionOrigin_SteamDeck_R2_SoftPull :: 329;
+    k_EControllerActionOrigin_SteamDeck_R2 :: 330;
+    k_EControllerActionOrigin_SteamDeck_LeftStick_Move :: 331;
+    k_EControllerActionOrigin_SteamDeck_L3 :: 332;
+    k_EControllerActionOrigin_SteamDeck_LeftStick_DPadNorth :: 333;
+    k_EControllerActionOrigin_SteamDeck_LeftStick_DPadSouth :: 334;
+    k_EControllerActionOrigin_SteamDeck_LeftStick_DPadWest :: 335;
+    k_EControllerActionOrigin_SteamDeck_LeftStick_DPadEast :: 336;
+    k_EControllerActionOrigin_SteamDeck_LeftStick_Touch :: 337;
+    k_EControllerActionOrigin_SteamDeck_RightStick_Move :: 338;
+    k_EControllerActionOrigin_SteamDeck_R3 :: 339;
+    k_EControllerActionOrigin_SteamDeck_RightStick_DPadNorth :: 340;
+    k_EControllerActionOrigin_SteamDeck_RightStick_DPadSouth :: 341;
+    k_EControllerActionOrigin_SteamDeck_RightStick_DPadWest :: 342;
+    k_EControllerActionOrigin_SteamDeck_RightStick_DPadEast :: 343;
+    k_EControllerActionOrigin_SteamDeck_RightStick_Touch :: 344;
+    k_EControllerActionOrigin_SteamDeck_L4 :: 345;
+    k_EControllerActionOrigin_SteamDeck_R4 :: 346;
+    k_EControllerActionOrigin_SteamDeck_L5 :: 347;
+    k_EControllerActionOrigin_SteamDeck_R5 :: 348;
+    k_EControllerActionOrigin_SteamDeck_DPad_Move :: 349;
+    k_EControllerActionOrigin_SteamDeck_DPad_North :: 350;
+    k_EControllerActionOrigin_SteamDeck_DPad_South :: 351;
+    k_EControllerActionOrigin_SteamDeck_DPad_West :: 352;
+    k_EControllerActionOrigin_SteamDeck_DPad_East :: 353;
+    k_EControllerActionOrigin_SteamDeck_Gyro_Move :: 354;
+    k_EControllerActionOrigin_SteamDeck_Gyro_Pitch :: 355;
+    k_EControllerActionOrigin_SteamDeck_Gyro_Yaw :: 356;
+    k_EControllerActionOrigin_SteamDeck_Gyro_Roll :: 357;
+    k_EControllerActionOrigin_SteamDeck_Reserved1 :: 358;
+    k_EControllerActionOrigin_SteamDeck_Reserved2 :: 359;
+    k_EControllerActionOrigin_SteamDeck_Reserved3 :: 360;
+    k_EControllerActionOrigin_SteamDeck_Reserved4 :: 361;
+    k_EControllerActionOrigin_SteamDeck_Reserved5 :: 362;
+    k_EControllerActionOrigin_SteamDeck_Reserved6 :: 363;
+    k_EControllerActionOrigin_SteamDeck_Reserved7 :: 364;
+    k_EControllerActionOrigin_SteamDeck_Reserved8 :: 365;
+    k_EControllerActionOrigin_SteamDeck_Reserved9 :: 366;
+    k_EControllerActionOrigin_SteamDeck_Reserved10 :: 367;
+    k_EControllerActionOrigin_SteamDeck_Reserved11 :: 368;
+    k_EControllerActionOrigin_SteamDeck_Reserved12 :: 369;
+    k_EControllerActionOrigin_SteamDeck_Reserved13 :: 370;
+    k_EControllerActionOrigin_SteamDeck_Reserved14 :: 371;
+    k_EControllerActionOrigin_SteamDeck_Reserved15 :: 372;
+    k_EControllerActionOrigin_SteamDeck_Reserved16 :: 373;
+    k_EControllerActionOrigin_SteamDeck_Reserved17 :: 374;
+    k_EControllerActionOrigin_SteamDeck_Reserved18 :: 375;
+    k_EControllerActionOrigin_SteamDeck_Reserved19 :: 376;
+    k_EControllerActionOrigin_SteamDeck_Reserved20 :: 377;
+    k_EControllerActionOrigin_Switch_JoyConButton_N :: 378;
+    k_EControllerActionOrigin_Switch_JoyConButton_E :: 379;
+    k_EControllerActionOrigin_Switch_JoyConButton_S :: 380;
+    k_EControllerActionOrigin_Switch_JoyConButton_W :: 381;
+    k_EControllerActionOrigin_PS5_LeftGrip :: 382;
+    k_EControllerActionOrigin_PS5_RightGrip :: 383;
+    k_EControllerActionOrigin_PS5_LeftFn :: 384;
+    k_EControllerActionOrigin_PS5_RightFn :: 385;
+    k_EControllerActionOrigin_Horipad_M1 :: 386;
+    k_EControllerActionOrigin_Horipad_M2 :: 387;
+    k_EControllerActionOrigin_Horipad_L4 :: 388;
+    k_EControllerActionOrigin_Horipad_R4 :: 389;
+    k_EControllerActionOrigin_LenovoLegionGo_A :: 390;
+    k_EControllerActionOrigin_LenovoLegionGo_B :: 391;
+    k_EControllerActionOrigin_LenovoLegionGo_X :: 392;
+    k_EControllerActionOrigin_LenovoLegionGo_Y :: 393;
+    k_EControllerActionOrigin_LenovoLegionGo_LB :: 394;
+    k_EControllerActionOrigin_LenovoLegionGo_RB :: 395;
+    k_EControllerActionOrigin_LenovoLegionGo_Menu :: 396;
+    k_EControllerActionOrigin_LenovoLegionGo_View :: 397;
+    k_EControllerActionOrigin_LenovoLegionGo_LeftPad_Touch :: 398;
+    k_EControllerActionOrigin_LenovoLegionGo_LeftPad_Swipe :: 399;
+    k_EControllerActionOrigin_LenovoLegionGo_LeftPad_Click :: 400;
+    k_EControllerActionOrigin_LenovoLegionGo_LeftPad_DPadNorth :: 401;
+    k_EControllerActionOrigin_LenovoLegionGo_LeftPad_DPadSouth :: 402;
+    k_EControllerActionOrigin_LenovoLegionGo_LeftPad_DPadWest :: 403;
+    k_EControllerActionOrigin_LenovoLegionGo_LeftPad_DPadEast :: 404;
+    k_EControllerActionOrigin_LenovoLegionGo_RightPad_Touch :: 405;
+    k_EControllerActionOrigin_LenovoLegionGo_RightPad_Swipe :: 406;
+    k_EControllerActionOrigin_LenovoLegionGo_RightPad_Click :: 407;
+    k_EControllerActionOrigin_LenovoLegionGo_RightPad_DPadNorth :: 408;
+    k_EControllerActionOrigin_LenovoLegionGo_RightPad_DPadSouth :: 409;
+    k_EControllerActionOrigin_LenovoLegionGo_RightPad_DPadWest :: 410;
+    k_EControllerActionOrigin_LenovoLegionGo_RightPad_DPadEast :: 411;
+    k_EControllerActionOrigin_LenovoLegionGo_LT_SoftPull :: 412;
+    k_EControllerActionOrigin_LenovoLegionGo_LT :: 413;
+    k_EControllerActionOrigin_LenovoLegionGo_RT_SoftPull :: 414;
+    k_EControllerActionOrigin_LenovoLegionGo_RT :: 415;
+    k_EControllerActionOrigin_LenovoLegionGo_LeftStick_Move :: 416;
+    k_EControllerActionOrigin_LenovoLegionGo_LS :: 417;
+    k_EControllerActionOrigin_LenovoLegionGo_LeftStick_DPadNorth :: 418;
+    k_EControllerActionOrigin_LenovoLegionGo_LeftStick_DPadSouth :: 419;
+    k_EControllerActionOrigin_LenovoLegionGo_LeftStick_DPadWest :: 420;
+    k_EControllerActionOrigin_LenovoLegionGo_LeftStick_DPadEast :: 421;
+    k_EControllerActionOrigin_LenovoLegionGo_RightStick_Move :: 422;
+    k_EControllerActionOrigin_LenovoLegionGo_RS :: 423;
+    k_EControllerActionOrigin_LenovoLegionGo_RightStick_DPadNorth :: 424;
+    k_EControllerActionOrigin_LenovoLegionGo_RightStick_DPadSouth :: 425;
+    k_EControllerActionOrigin_LenovoLegionGo_RightStick_DPadWest :: 426;
+    k_EControllerActionOrigin_LenovoLegionGo_RightStick_DPadEast :: 427;
+    k_EControllerActionOrigin_LenovoLegionGo_Y1 :: 428;
+    k_EControllerActionOrigin_LenovoLegionGo_Y2 :: 429;
+    k_EControllerActionOrigin_LenovoLegionGo_DPad_Move :: 430;
+    k_EControllerActionOrigin_LenovoLegionGo_DPad_North :: 431;
+    k_EControllerActionOrigin_LenovoLegionGo_DPad_South :: 432;
+    k_EControllerActionOrigin_LenovoLegionGo_DPad_West :: 433;
+    k_EControllerActionOrigin_LenovoLegionGo_DPad_East :: 434;
+    k_EControllerActionOrigin_LenovoLegionGo_Gyro_Move :: 435;
+    k_EControllerActionOrigin_LenovoLegionGo_Gyro_Pitch :: 436;
+    k_EControllerActionOrigin_LenovoLegionGo_Gyro_Yaw :: 437;
+    k_EControllerActionOrigin_LenovoLegionGo_Gyro_Roll :: 438;
+    k_EControllerActionOrigin_LenovoLegionGo_Reserved1 :: 439;
+    k_EControllerActionOrigin_LenovoLegionGo_Reserved2 :: 440;
+    k_EControllerActionOrigin_LenovoLegionGo_Reserved3 :: 441;
+    k_EControllerActionOrigin_LenovoLegionGo_Reserved4 :: 442;
+    k_EControllerActionOrigin_LenovoLegionGo_Reserved5 :: 443;
+    k_EControllerActionOrigin_LenovoLegionGo_Reserved6 :: 444;
+    k_EControllerActionOrigin_LenovoLegionGo_Reserved7 :: 445;
+    k_EControllerActionOrigin_LenovoLegionGo_Reserved8 :: 446;
+    k_EControllerActionOrigin_LenovoLegionGo_Reserved9 :: 447;
+    k_EControllerActionOrigin_LenovoLegionGo_Reserved10 :: 448;
+    k_EControllerActionOrigin_LenovoLegionGo_Reserved11 :: 449;
+    k_EControllerActionOrigin_LenovoLegionGo_Reserved12 :: 450;
+    k_EControllerActionOrigin_LenovoLegionGo_Reserved13 :: 451;
+    k_EControllerActionOrigin_LenovoLegionGo_Reserved14 :: 452;
+    k_EControllerActionOrigin_LenovoLegionGo_Reserved15 :: 453;
+    k_EControllerActionOrigin_LenovoLegionGo_Reserved16 :: 454;
+    k_EControllerActionOrigin_LenovoLegionGo_Reserved17 :: 455;
+    k_EControllerActionOrigin_LenovoLegionGo_Reserved18 :: 456;
+    k_EControllerActionOrigin_LenovoLegionGo_Reserved19 :: 457;
+    k_EControllerActionOrigin_LenovoLegionGo_Reserved20 :: 458;
+    k_EControllerActionOrigin_Generic_L4 :: 459;
+    k_EControllerActionOrigin_Generic_R4 :: 460;
+    k_EControllerActionOrigin_Generic_L5 :: 461;
+    k_EControllerActionOrigin_Generic_R5 :: 462;
+    k_EControllerActionOrigin_Generic_PL :: 463;
+    k_EControllerActionOrigin_Generic_PR :: 464;
+    k_EControllerActionOrigin_Generic_C :: 465;
+    k_EControllerActionOrigin_Generic_Z :: 466;
+    k_EControllerActionOrigin_Generic_MISC1 :: 467;
+    k_EControllerActionOrigin_Generic_MISC2 :: 468;
+    k_EControllerActionOrigin_Generic_MISC3 :: 469;
+    k_EControllerActionOrigin_Generic_MISC4 :: 470;
+    k_EControllerActionOrigin_Generic_MISC5 :: 471;
+    k_EControllerActionOrigin_Generic_MISC6 :: 472;
+    k_EControllerActionOrigin_Generic_MISC7 :: 473;
+    k_EControllerActionOrigin_Generic_MISC8 :: 474;
+    k_EControllerActionOrigin_Switch2_A :: 475;
+    k_EControllerActionOrigin_Switch2_B :: 476;
+    k_EControllerActionOrigin_Switch2_X :: 477;
+    k_EControllerActionOrigin_Switch2_Y :: 478;
+    k_EControllerActionOrigin_Switch2_LeftBumper :: 479;
+    k_EControllerActionOrigin_Switch2_RightBumper :: 480;
+    k_EControllerActionOrigin_Switch2_Plus :: 481;
+    k_EControllerActionOrigin_Switch2_Minus :: 482;
+    k_EControllerActionOrigin_Switch2_Capture :: 483;
+    k_EControllerActionOrigin_Switch2_LeftTrigger_Pull :: 484;
+    k_EControllerActionOrigin_Switch2_LeftTrigger_Click :: 485;
+    k_EControllerActionOrigin_Switch2_RightTrigger_Pull :: 486;
+    k_EControllerActionOrigin_Switch2_RightTrigger_Click :: 487;
+    k_EControllerActionOrigin_Switch2_LeftStick_Move :: 488;
+    k_EControllerActionOrigin_Switch2_LeftStick_Click :: 489;
+    k_EControllerActionOrigin_Switch2_LeftStick_DPadNorth :: 490;
+    k_EControllerActionOrigin_Switch2_LeftStick_DPadSouth :: 491;
+    k_EControllerActionOrigin_Switch2_LeftStick_DPadWest :: 492;
+    k_EControllerActionOrigin_Switch2_LeftStick_DPadEast :: 493;
+    k_EControllerActionOrigin_Switch2_RightStick_Move :: 494;
+    k_EControllerActionOrigin_Switch2_RightStick_Click :: 495;
+    k_EControllerActionOrigin_Switch2_RightStick_DPadNorth :: 496;
+    k_EControllerActionOrigin_Switch2_RightStick_DPadSouth :: 497;
+    k_EControllerActionOrigin_Switch2_RightStick_DPadWest :: 498;
+    k_EControllerActionOrigin_Switch2_RightStick_DPadEast :: 499;
+    k_EControllerActionOrigin_Switch2_DPad_Move :: 500;
+    k_EControllerActionOrigin_Switch2_DPad_North :: 501;
+    k_EControllerActionOrigin_Switch2_DPad_South :: 502;
+    k_EControllerActionOrigin_Switch2_DPad_West :: 503;
+    k_EControllerActionOrigin_Switch2_DPad_East :: 504;
+    k_EControllerActionOrigin_Switch2_ProGyro_Move :: 505;
+    k_EControllerActionOrigin_Switch2_ProGyro_Pitch :: 506;
+    k_EControllerActionOrigin_Switch2_ProGyro_Yaw :: 507;
+    k_EControllerActionOrigin_Switch2_ProGyro_Roll :: 508;
+    k_EControllerActionOrigin_Switch2_GL :: 509;
+    k_EControllerActionOrigin_Switch2_GR :: 510;
+    k_EControllerActionOrigin_Switch2_C :: 511;
+    k_EControllerActionOrigin_Switch2_Reserved1 :: 512;
+    k_EControllerActionOrigin_Switch2_Reserved2 :: 513;
+    k_EControllerActionOrigin_Switch2_Reserved3 :: 514;
+    k_EControllerActionOrigin_Switch2_Reserved4 :: 515;
+    k_EControllerActionOrigin_Switch2_Reserved5 :: 516;
+    k_EControllerActionOrigin_Switch2_Reserved6 :: 517;
+    k_EControllerActionOrigin_Switch2_Reserved7 :: 518;
+    k_EControllerActionOrigin_Switch2_Reserved8 :: 519;
+    k_EControllerActionOrigin_Switch2_Reserved9 :: 520;
+    k_EControllerActionOrigin_Switch2_Reserved10 :: 521;
+    k_EControllerActionOrigin_SteamController2026_A :: 522;
+    k_EControllerActionOrigin_SteamController2026_B :: 523;
+    k_EControllerActionOrigin_SteamController2026_X :: 524;
+    k_EControllerActionOrigin_SteamController2026_Y :: 525;
+    k_EControllerActionOrigin_SteamController2026_L1 :: 526;
+    k_EControllerActionOrigin_SteamController2026_R1 :: 527;
+    k_EControllerActionOrigin_SteamController2026_Menu :: 528;
+    k_EControllerActionOrigin_SteamController2026_View :: 529;
+    k_EControllerActionOrigin_SteamController2026_LeftPad_Touch :: 530;
+    k_EControllerActionOrigin_SteamController2026_LeftPad_Swipe :: 531;
+    k_EControllerActionOrigin_SteamController2026_LeftPad_Click :: 532;
+    k_EControllerActionOrigin_SteamController2026_LeftPad_DPadNorth :: 533;
+    k_EControllerActionOrigin_SteamController2026_LeftPad_DPadSouth :: 534;
+    k_EControllerActionOrigin_SteamController2026_LeftPad_DPadWest :: 535;
+    k_EControllerActionOrigin_SteamController2026_LeftPad_DPadEast :: 536;
+    k_EControllerActionOrigin_SteamController2026_RightPad_Touch :: 537;
+    k_EControllerActionOrigin_SteamController2026_RightPad_Swipe :: 538;
+    k_EControllerActionOrigin_SteamController2026_RightPad_Click :: 539;
+    k_EControllerActionOrigin_SteamController2026_RightPad_DPadNorth :: 540;
+    k_EControllerActionOrigin_SteamController2026_RightPad_DPadSouth :: 541;
+    k_EControllerActionOrigin_SteamController2026_RightPad_DPadWest :: 542;
+    k_EControllerActionOrigin_SteamController2026_RightPad_DPadEast :: 543;
+    k_EControllerActionOrigin_SteamController2026_L2_SoftPull :: 544;
+    k_EControllerActionOrigin_SteamController2026_L2 :: 545;
+    k_EControllerActionOrigin_SteamController2026_R2_SoftPull :: 546;
+    k_EControllerActionOrigin_SteamController2026_R2 :: 547;
+    k_EControllerActionOrigin_SteamController2026_LeftStick_Move :: 548;
+    k_EControllerActionOrigin_SteamController2026_L3 :: 549;
+    k_EControllerActionOrigin_SteamController2026_LeftStick_DPadNorth :: 550;
+    k_EControllerActionOrigin_SteamController2026_LeftStick_DPadSouth :: 551;
+    k_EControllerActionOrigin_SteamController2026_LeftStick_DPadWest :: 552;
+    k_EControllerActionOrigin_SteamController2026_LeftStick_DPadEast :: 553;
+    k_EControllerActionOrigin_SteamController2026_LeftStick_Touch :: 554;
+    k_EControllerActionOrigin_SteamController2026_RightStick_Move :: 555;
+    k_EControllerActionOrigin_SteamController2026_R3 :: 556;
+    k_EControllerActionOrigin_SteamController2026_RightStick_DPadNorth :: 557;
+    k_EControllerActionOrigin_SteamController2026_RightStick_DPadSouth :: 558;
+    k_EControllerActionOrigin_SteamController2026_RightStick_DPadWest :: 559;
+    k_EControllerActionOrigin_SteamController2026_RightStick_DPadEast :: 560;
+    k_EControllerActionOrigin_SteamController2026_RightStick_Touch :: 561;
+    k_EControllerActionOrigin_SteamController2026_L4 :: 562;
+    k_EControllerActionOrigin_SteamController2026_R4 :: 563;
+    k_EControllerActionOrigin_SteamController2026_L5 :: 564;
+    k_EControllerActionOrigin_SteamController2026_R5 :: 565;
+    k_EControllerActionOrigin_SteamController2026_DPad_Move :: 566;
+    k_EControllerActionOrigin_SteamController2026_DPad_North :: 567;
+    k_EControllerActionOrigin_SteamController2026_DPad_South :: 568;
+    k_EControllerActionOrigin_SteamController2026_DPad_West :: 569;
+    k_EControllerActionOrigin_SteamController2026_DPad_East :: 570;
+    k_EControllerActionOrigin_SteamController2026_Gyro_Move :: 571;
+    k_EControllerActionOrigin_SteamController2026_Gyro_Pitch :: 572;
+    k_EControllerActionOrigin_SteamController2026_Gyro_Yaw :: 573;
+    k_EControllerActionOrigin_SteamController2026_Gyro_Roll :: 574;
+    k_EControllerActionOrigin_SteamController2026_LGrip :: 575;
+    k_EControllerActionOrigin_SteamController2026_RGrip :: 576;
+    k_EControllerActionOrigin_SteamController2026_Reserved1 :: 577;
+    k_EControllerActionOrigin_SteamController2026_Reserved2 :: 578;
+    k_EControllerActionOrigin_SteamController2026_Reserved3 :: 579;
+    k_EControllerActionOrigin_SteamController2026_Reserved4 :: 580;
+    k_EControllerActionOrigin_SteamController2026_Reserved5 :: 581;
+    k_EControllerActionOrigin_SteamController2026_Reserved6 :: 582;
+    k_EControllerActionOrigin_SteamController2026_Reserved7 :: 583;
+    k_EControllerActionOrigin_SteamController2026_Reserved8 :: 584;
+    k_EControllerActionOrigin_SteamController2026_Reserved9 :: 585;
+    k_EControllerActionOrigin_SteamController2026_Reserved10 :: 586;
+    k_EControllerActionOrigin_SteamController2026_Reserved11 :: 587;
+    k_EControllerActionOrigin_SteamController2026_Reserved12 :: 588;
+    k_EControllerActionOrigin_SteamController2026_Reserved13 :: 589;
+    k_EControllerActionOrigin_SteamController2026_Reserved14 :: 590;
+    k_EControllerActionOrigin_SteamController2026_Reserved15 :: 591;
+    k_EControllerActionOrigin_SteamController2026_Reserved16 :: 592;
+    k_EControllerActionOrigin_SteamController2026_Reserved17 :: 593;
+    k_EControllerActionOrigin_SteamController2026_Reserved18 :: 594;
+    k_EControllerActionOrigin_SteamController2026_Reserved19 :: 595;
+    k_EControllerActionOrigin_SteamController2026_Reserved20 :: 596;
+    k_EControllerActionOrigin_SteamFrameController_A_Click :: 597;
+    k_EControllerActionOrigin_SteamFrameController_A_Touch :: 598;
+    k_EControllerActionOrigin_SteamFrameController_B_Click :: 599;
+    k_EControllerActionOrigin_SteamFrameController_B_Touch :: 600;
+    k_EControllerActionOrigin_SteamFrameController_X_Click :: 601;
+    k_EControllerActionOrigin_SteamFrameController_X_Touch :: 602;
+    k_EControllerActionOrigin_SteamFrameController_Y_Click :: 603;
+    k_EControllerActionOrigin_SteamFrameController_Y_Touch :: 604;
+    k_EControllerActionOrigin_SteamFrameController_LeftTrigger_Pull :: 605;
+    k_EControllerActionOrigin_SteamFrameController_LeftTrigger_Click :: 606;
+    k_EControllerActionOrigin_SteamFrameController_LeftTrigger_Touch :: 607;
+    k_EControllerActionOrigin_SteamFrameController_RightTrigger_Pull :: 608;
+    k_EControllerActionOrigin_SteamFrameController_RightTrigger_Click :: 609;
+    k_EControllerActionOrigin_SteamFrameController_RightTrigger_Touch :: 610;
+    k_EControllerActionOrigin_SteamFrameController_Menu_Click :: 611;
+    k_EControllerActionOrigin_SteamFrameController_Menu_Touch :: 612;
+    k_EControllerActionOrigin_SteamFrameController_View_Click :: 613;
+    k_EControllerActionOrigin_SteamFrameController_View_Touch :: 614;
+    k_EControllerActionOrigin_SteamFrameController_LeftBumper_Click :: 615;
+    k_EControllerActionOrigin_SteamFrameController_LeftBumper_Touch :: 616;
+    k_EControllerActionOrigin_SteamFrameController_RightBumper_Click :: 617;
+    k_EControllerActionOrigin_SteamFrameController_RightBumper_Touch :: 618;
+    k_EControllerActionOrigin_SteamFrameController_LeftStick_Move :: 619;
+    k_EControllerActionOrigin_SteamFrameController_LeftStick_Click :: 620;
+    k_EControllerActionOrigin_SteamFrameController_LeftStick_DPadNorth :: 621;
+    k_EControllerActionOrigin_SteamFrameController_LeftStick_DPadSouth :: 622;
+    k_EControllerActionOrigin_SteamFrameController_LeftStick_DPadWest :: 623;
+    k_EControllerActionOrigin_SteamFrameController_LeftStick_DPadEast :: 624;
+    k_EControllerActionOrigin_SteamFrameController_LeftStick_Touch :: 625;
+    k_EControllerActionOrigin_SteamFrameController_RightStick_Move :: 626;
+    k_EControllerActionOrigin_SteamFrameController_RightStick_Click :: 627;
+    k_EControllerActionOrigin_SteamFrameController_RightStick_DPadNorth :: 628;
+    k_EControllerActionOrigin_SteamFrameController_RightStick_DPadSouth :: 629;
+    k_EControllerActionOrigin_SteamFrameController_RightStick_DPadWest :: 630;
+    k_EControllerActionOrigin_SteamFrameController_RightStick_DPadEast :: 631;
+    k_EControllerActionOrigin_SteamFrameController_RightStick_Touch :: 632;
+    k_EControllerActionOrigin_SteamFrameController_DPad_Move :: 633;
+    k_EControllerActionOrigin_SteamFrameController_DPad_North :: 634;
+    k_EControllerActionOrigin_SteamFrameController_DPad_South :: 635;
+    k_EControllerActionOrigin_SteamFrameController_DPad_West :: 636;
+    k_EControllerActionOrigin_SteamFrameController_DPad_East :: 637;
+    k_EControllerActionOrigin_SteamFrameController_DPad_Touch :: 638;
+    k_EControllerActionOrigin_SteamFrameController_LeftGyro_Move :: 639;
+    k_EControllerActionOrigin_SteamFrameController_LeftGyro_Pitch :: 640;
+    k_EControllerActionOrigin_SteamFrameController_LeftGyro_Yaw :: 641;
+    k_EControllerActionOrigin_SteamFrameController_LeftGyro_Roll :: 642;
+    k_EControllerActionOrigin_SteamFrameController_RightGyro_Move :: 643;
+    k_EControllerActionOrigin_SteamFrameController_RightGyro_Pitch :: 644;
+    k_EControllerActionOrigin_SteamFrameController_RightGyro_Yaw :: 645;
+    k_EControllerActionOrigin_SteamFrameController_RightGyro_Roll :: 646;
+    k_EControllerActionOrigin_SteamFrameController_LeftGrip_Pull :: 647;
+    k_EControllerActionOrigin_SteamFrameController_LeftGrip_Click :: 648;
+    k_EControllerActionOrigin_SteamFrameController_LeftGrip_Touch :: 649;
+    k_EControllerActionOrigin_SteamFrameController_RightGrip_Pull :: 650;
+    k_EControllerActionOrigin_SteamFrameController_RightGrip_Click :: 651;
+    k_EControllerActionOrigin_SteamFrameController_RightGrip_Touch :: 652;
+    k_EControllerActionOrigin_SteamFrameController_LeftThumbrest_Touch :: 653;
+    k_EControllerActionOrigin_SteamFrameController_RightThumbrest_Touch :: 654;
+    k_EControllerActionOrigin_SteamFrameController_Reserved1 :: 655;
+    k_EControllerActionOrigin_SteamFrameController_Reserved2 :: 656;
+    k_EControllerActionOrigin_SteamFrameController_Reserved3 :: 657;
+    k_EControllerActionOrigin_SteamFrameController_Reserved4 :: 658;
+    k_EControllerActionOrigin_SteamFrameController_Reserved5 :: 659;
+    k_EControllerActionOrigin_SteamFrameController_Reserved6 :: 660;
+    k_EControllerActionOrigin_SteamFrameController_Reserved7 :: 661;
+    k_EControllerActionOrigin_SteamFrameController_Reserved8 :: 662;
+    k_EControllerActionOrigin_SteamFrameController_Reserved9 :: 663;
+    k_EControllerActionOrigin_SteamFrameController_Reserved10 :: 664;
+    k_EControllerActionOrigin_SteamFrameController_Reserved11 :: 665;
+    k_EControllerActionOrigin_SteamFrameController_Reserved12 :: 666;
+    k_EControllerActionOrigin_SteamFrameController_Reserved13 :: 667;
+    k_EControllerActionOrigin_SteamFrameController_Reserved14 :: 668;
+    k_EControllerActionOrigin_SteamFrameController_Reserved15 :: 669;
+    k_EControllerActionOrigin_SteamFrameController_Reserved16 :: 670;
+    k_EControllerActionOrigin_SteamFrameController_Reserved17 :: 671;
+    k_EControllerActionOrigin_SteamFrameController_Reserved18 :: 672;
+    k_EControllerActionOrigin_SteamFrameController_Reserved19 :: 673;
+    k_EControllerActionOrigin_SteamFrameController_Reserved20 :: 674;
+    k_EControllerActionOrigin_Count :: 675;
     k_EControllerActionOrigin_MaximumPossibleValue :: 32767;
 }
 
@@ -4522,6 +5215,9 @@ EUGCQuery :: enum s32 {
     k_EUGCQuery_RankedByLifetimeAveragePlaytime :: 16;
     k_EUGCQuery_RankedByPlaytimeSessionsTrend :: 17;
     k_EUGCQuery_RankedByLifetimePlaytimeSessions :: 18;
+    k_EUGCQuery_RankedByLastUpdatedDate :: 19;
+    k_EUGCQuery_RankedByNumParentItems :: 20;
+    k_EUGCQuery_RankedByNumParentCollections :: 21;
 }
 
 EItemUpdateStatus :: enum s32 {
@@ -4541,6 +5237,7 @@ EItemState :: enum_flags u32 {
     k_EItemStateNeedsUpdate :: 8;
     k_EItemStateDownloading :: 16;
     k_EItemStateDownloadPending :: 32;
+    k_EItemStateDisabledLocally :: 64;
 }
 
 EItemStatistic :: enum s32 {
@@ -4565,13 +5262,38 @@ EItemPreviewType :: enum s32 {
     k_EItemPreviewType_Sketchfab :: 2;
     k_EItemPreviewType_EnvironmentMap_HorizontalCross :: 3;
     k_EItemPreviewType_EnvironmentMap_LatLong :: 4;
+    k_EItemPreviewType_Clip :: 5;
     k_EItemPreviewType_ReservedMax :: 255;
+}
+
+EUGCContentDescriptorID :: enum s32 {
+    k_EUGCContentDescriptor_NudityOrSexualContent :: 1;
+    k_EUGCContentDescriptor_FrequentViolenceOrGore :: 2;
+    k_EUGCContentDescriptor_AdultOnlySexualContent :: 3;
+    k_EUGCContentDescriptor_GratuitousSexualContent :: 4;
+    k_EUGCContentDescriptor_AnyMatureContent :: 5;
 }
 
 ESteamItemFlags :: enum s32 {
     k_ESteamItemNoTrade :: 1;
     k_ESteamItemRemoved :: 256;
     k_ESteamItemConsumed :: 512;
+}
+
+ETimelineGameMode :: enum s32 {
+    k_ETimelineGameMode_Invalid :: 0;
+    k_ETimelineGameMode_Playing :: 1;
+    k_ETimelineGameMode_Staging :: 2;
+    k_ETimelineGameMode_Menus :: 3;
+    k_ETimelineGameMode_LoadingScreen :: 4;
+    k_ETimelineGameMode_Max :: 5;
+}
+
+ETimelineEventClipPriority :: enum s32 {
+    k_ETimelineEventClipPriority_Invalid :: 0;
+    k_ETimelineEventClipPriority_None :: 1;
+    k_ETimelineEventClipPriority_Standard :: 2;
+    k_ETimelineEventClipPriority_Featured :: 3;
 }
 
 EParentalFeature :: enum s32 {
@@ -4589,7 +5311,10 @@ EParentalFeature :: enum s32 {
     k_EFeatureLibrary :: 11;
     k_EFeatureTest :: 12;
     k_EFeatureSiteLicense :: 13;
-    k_EFeatureMax :: 14;
+    k_EFeatureKioskMode_Deprecated :: 14;
+    k_EFeatureBlockAlways :: 15;
+    k_EFeatureDesktop :: 16;
+    k_EFeatureMax :: 17;
 }
 
 ESteamDeviceFormFactor :: enum s32 {
@@ -4598,6 +5323,150 @@ ESteamDeviceFormFactor :: enum s32 {
     k_ESteamDeviceFormFactorTablet :: 2;
     k_ESteamDeviceFormFactorComputer :: 3;
     k_ESteamDeviceFormFactorTV :: 4;
+    k_ESteamDeviceFormFactorVRHeadset :: 5;
+}
+
+ERemotePlayInputType :: enum s32 {
+    k_ERemotePlayInputUnknown :: 0;
+    k_ERemotePlayInputMouseMotion :: 1;
+    k_ERemotePlayInputMouseButtonDown :: 2;
+    k_ERemotePlayInputMouseButtonUp :: 3;
+    k_ERemotePlayInputMouseWheel :: 4;
+    k_ERemotePlayInputKeyDown :: 5;
+    k_ERemotePlayInputKeyUp :: 6;
+}
+
+ERemotePlayMouseButton :: enum s32 {
+    k_ERemotePlayMouseButtonLeft :: 1;
+    k_ERemotePlayMouseButtonRight :: 2;
+    k_ERemotePlayMouseButtonMiddle :: 16;
+    k_ERemotePlayMouseButtonX1 :: 32;
+    k_ERemotePlayMouseButtonX2 :: 64;
+}
+
+ERemotePlayMouseWheelDirection :: enum s32 {
+    k_ERemotePlayMouseWheelUp :: 1;
+    k_ERemotePlayMouseWheelDown :: 2;
+    k_ERemotePlayMouseWheelLeft :: 3;
+    k_ERemotePlayMouseWheelRight :: 4;
+}
+
+ERemotePlayScancode :: enum s32 {
+    k_ERemotePlayScancodeUnknown :: 0;
+    k_ERemotePlayScancodeA :: 4;
+    k_ERemotePlayScancodeB :: 5;
+    k_ERemotePlayScancodeC :: 6;
+    k_ERemotePlayScancodeD :: 7;
+    k_ERemotePlayScancodeE :: 8;
+    k_ERemotePlayScancodeF :: 9;
+    k_ERemotePlayScancodeG :: 10;
+    k_ERemotePlayScancodeH :: 11;
+    k_ERemotePlayScancodeI :: 12;
+    k_ERemotePlayScancodeJ :: 13;
+    k_ERemotePlayScancodeK :: 14;
+    k_ERemotePlayScancodeL :: 15;
+    k_ERemotePlayScancodeM :: 16;
+    k_ERemotePlayScancodeN :: 17;
+    k_ERemotePlayScancodeO :: 18;
+    k_ERemotePlayScancodeP :: 19;
+    k_ERemotePlayScancodeQ :: 20;
+    k_ERemotePlayScancodeR :: 21;
+    k_ERemotePlayScancodeS :: 22;
+    k_ERemotePlayScancodeT :: 23;
+    k_ERemotePlayScancodeU :: 24;
+    k_ERemotePlayScancodeV :: 25;
+    k_ERemotePlayScancodeW :: 26;
+    k_ERemotePlayScancodeX :: 27;
+    k_ERemotePlayScancodeY :: 28;
+    k_ERemotePlayScancodeZ :: 29;
+    k_ERemotePlayScancode1 :: 30;
+    k_ERemotePlayScancode2 :: 31;
+    k_ERemotePlayScancode3 :: 32;
+    k_ERemotePlayScancode4 :: 33;
+    k_ERemotePlayScancode5 :: 34;
+    k_ERemotePlayScancode6 :: 35;
+    k_ERemotePlayScancode7 :: 36;
+    k_ERemotePlayScancode8 :: 37;
+    k_ERemotePlayScancode9 :: 38;
+    k_ERemotePlayScancode0 :: 39;
+    k_ERemotePlayScancodeReturn :: 40;
+    k_ERemotePlayScancodeEscape :: 41;
+    k_ERemotePlayScancodeBackspace :: 42;
+    k_ERemotePlayScancodeTab :: 43;
+    k_ERemotePlayScancodeSpace :: 44;
+    k_ERemotePlayScancodeMinus :: 45;
+    k_ERemotePlayScancodeEquals :: 46;
+    k_ERemotePlayScancodeLeftBracket :: 47;
+    k_ERemotePlayScancodeRightBracket :: 48;
+    k_ERemotePlayScancodeBackslash :: 49;
+    k_ERemotePlayScancodeSemicolon :: 51;
+    k_ERemotePlayScancodeApostrophe :: 52;
+    k_ERemotePlayScancodeGrave :: 53;
+    k_ERemotePlayScancodeComma :: 54;
+    k_ERemotePlayScancodePeriod :: 55;
+    k_ERemotePlayScancodeSlash :: 56;
+    k_ERemotePlayScancodeCapsLock :: 57;
+    k_ERemotePlayScancodeF1 :: 58;
+    k_ERemotePlayScancodeF2 :: 59;
+    k_ERemotePlayScancodeF3 :: 60;
+    k_ERemotePlayScancodeF4 :: 61;
+    k_ERemotePlayScancodeF5 :: 62;
+    k_ERemotePlayScancodeF6 :: 63;
+    k_ERemotePlayScancodeF7 :: 64;
+    k_ERemotePlayScancodeF8 :: 65;
+    k_ERemotePlayScancodeF9 :: 66;
+    k_ERemotePlayScancodeF10 :: 67;
+    k_ERemotePlayScancodeF11 :: 68;
+    k_ERemotePlayScancodeF12 :: 69;
+    k_ERemotePlayScancodeInsert :: 73;
+    k_ERemotePlayScancodeHome :: 74;
+    k_ERemotePlayScancodePageUp :: 75;
+    k_ERemotePlayScancodeDelete :: 76;
+    k_ERemotePlayScancodeEnd :: 77;
+    k_ERemotePlayScancodePageDown :: 78;
+    k_ERemotePlayScancodeRight :: 79;
+    k_ERemotePlayScancodeLeft :: 80;
+    k_ERemotePlayScancodeDown :: 81;
+    k_ERemotePlayScancodeUp :: 82;
+    k_ERemotePlayScancodeKeypadDivide :: 84;
+    k_ERemotePlayScancodeKeypadMultiply :: 85;
+    k_ERemotePlayScancodeKeypadMinus :: 86;
+    k_ERemotePlayScancodeKeypadPlus :: 87;
+    k_ERemotePlayScancodeKeypadEnter :: 88;
+    k_ERemotePlayScancodeKeypad1 :: 89;
+    k_ERemotePlayScancodeKeypad2 :: 90;
+    k_ERemotePlayScancodeKeypad3 :: 91;
+    k_ERemotePlayScancodeKeypad4 :: 92;
+    k_ERemotePlayScancodeKeypad5 :: 93;
+    k_ERemotePlayScancodeKeypad6 :: 94;
+    k_ERemotePlayScancodeKeypad7 :: 95;
+    k_ERemotePlayScancodeKeypad8 :: 96;
+    k_ERemotePlayScancodeKeypad9 :: 97;
+    k_ERemotePlayScancodeKeypad0 :: 98;
+    k_ERemotePlayScancodeKeypadPeriod :: 99;
+    k_ERemotePlayScancodeLeftControl :: 224;
+    k_ERemotePlayScancodeLeftShift :: 225;
+    k_ERemotePlayScancodeLeftAlt :: 226;
+    k_ERemotePlayScancodeLeftGUI :: 227;
+    k_ERemotePlayScancodeRightControl :: 228;
+    k_ERemotePlayScancodeRightShift :: 229;
+    k_ERemotePlayScancodeRightALT :: 230;
+    k_ERemotePlayScancodeRightGUI :: 231;
+}
+
+ERemotePlayKeyModifier :: enum s32 {
+    k_ERemotePlayKeyModifierNone :: 0;
+    k_ERemotePlayKeyModifierLeftShift :: 1;
+    k_ERemotePlayKeyModifierRightShift :: 2;
+    k_ERemotePlayKeyModifierLeftControl :: 64;
+    k_ERemotePlayKeyModifierRightControl :: 128;
+    k_ERemotePlayKeyModifierLeftAlt :: 256;
+    k_ERemotePlayKeyModifierRightAlt :: 512;
+    k_ERemotePlayKeyModifierLeftGUI :: 1024;
+    k_ERemotePlayKeyModifierRightGUI :: 2048;
+    k_ERemotePlayKeyModifierNumLock :: 4096;
+    k_ERemotePlayKeyModifierCapsLock :: 8192;
+    k_ERemotePlayKeyModifierMask :: 65535;
 }
 
 ESteamNetworkingAvailability :: enum s32 {
@@ -4618,12 +5487,19 @@ ESteamNetworkingIdentityType :: enum s32 {
     k_ESteamNetworkingIdentityType_SteamID :: 16;
     k_ESteamNetworkingIdentityType_XboxPairwiseID :: 17;
     k_ESteamNetworkingIdentityType_SonyPSN :: 18;
-    k_ESteamNetworkingIdentityType_GoogleStadia :: 19;
     k_ESteamNetworkingIdentityType_IPAddress :: 1;
     k_ESteamNetworkingIdentityType_GenericString :: 2;
     k_ESteamNetworkingIdentityType_GenericBytes :: 3;
     k_ESteamNetworkingIdentityType_UnknownType :: 4;
     k_ESteamNetworkingIdentityType__Force32bit :: 2147483647;
+}
+
+ESteamNetworkingFakeIPType :: enum s32 {
+    k_ESteamNetworkingFakeIPType_Invalid :: 0;
+    k_ESteamNetworkingFakeIPType_NotFake :: 1;
+    k_ESteamNetworkingFakeIPType_GlobalIPv4 :: 2;
+    k_ESteamNetworkingFakeIPType_LocalIPv4 :: 3;
+    k_ESteamNetworkingFakeIPType__Force32Bit :: 2147483647;
 }
 
 ESteamNetworkingConnectionState :: enum s32 {
@@ -4659,8 +5535,6 @@ ESteamNetConnectionEnd :: enum s32 {
     k_ESteamNetConnectionEnd_Remote_Timeout :: 4001;
     k_ESteamNetConnectionEnd_Remote_BadCrypt :: 4002;
     k_ESteamNetConnectionEnd_Remote_BadCert :: 4003;
-    k_ESteamNetConnectionEnd_Remote_NotLoggedIn :: 4004;
-    k_ESteamNetConnectionEnd_Remote_NotRunningApp :: 4005;
     k_ESteamNetConnectionEnd_Remote_BadProtocolVersion :: 4006;
     k_ESteamNetConnectionEnd_Remote_P2P_ICE_NoPublicAddresses :: 4007;
     k_ESteamNetConnectionEnd_Remote_Max :: 4999;
@@ -4668,7 +5542,6 @@ ESteamNetConnectionEnd :: enum s32 {
     k_ESteamNetConnectionEnd_Misc_Generic :: 5001;
     k_ESteamNetConnectionEnd_Misc_InternalError :: 5002;
     k_ESteamNetConnectionEnd_Misc_Timeout :: 5003;
-    k_ESteamNetConnectionEnd_Misc_RelayConnectivity :: 5004;
     k_ESteamNetConnectionEnd_Misc_SteamConnectivity :: 5005;
     k_ESteamNetConnectionEnd_Misc_NoRelaySessionsToClient :: 5006;
     k_ESteamNetConnectionEnd_Misc_P2P_Rendezvous :: 5008;
@@ -4676,18 +5549,6 @@ ESteamNetConnectionEnd :: enum s32 {
     k_ESteamNetConnectionEnd_Misc_PeerSentNoConnection :: 5010;
     k_ESteamNetConnectionEnd_Misc_Max :: 5999;
     k_ESteamNetConnectionEnd__Force32Bit :: 2147483647;
-}
-
-ESteamNetTransportKind :: enum s32 {
-    k_ESteamNetTransport_Unknown :: 0;
-    k_ESteamNetTransport_LoopbackBuffers :: 1;
-    k_ESteamNetTransport_LocalHost :: 2;
-    k_ESteamNetTransport_UDP :: 3;
-    k_ESteamNetTransport_UDPProbablyLocal :: 4;
-    k_ESteamNetTransport_TURN :: 5;
-    k_ESteamNetTransport_SDRP2P :: 6;
-    k_ESteamNetTransport_SDRHostedServer :: 7;
-    k_ESteamNetTransport_Force32Bit :: 2147483647;
 }
 
 ESteamNetworkingConfigScope :: enum s32 {
@@ -4709,53 +5570,82 @@ ESteamNetworkingConfigDataType :: enum s32 {
 
 ESteamNetworkingConfigValue :: enum s32 {
     k_ESteamNetworkingConfig_Invalid :: 0;
+    k_ESteamNetworkingConfig_TimeoutInitial :: 24;
+    k_ESteamNetworkingConfig_TimeoutConnected :: 25;
+    k_ESteamNetworkingConfig_SendBufferSize :: 9;
+    k_ESteamNetworkingConfig_RecvBufferSize :: 47;
+    k_ESteamNetworkingConfig_RecvBufferMessages :: 48;
+    k_ESteamNetworkingConfig_RecvMaxMessageSize :: 49;
+    k_ESteamNetworkingConfig_RecvMaxSegmentsPerPacket :: 50;
+    k_ESteamNetworkingConfig_ConnectionUserData :: 40;
+    k_ESteamNetworkingConfig_SendRateMin :: 10;
+    k_ESteamNetworkingConfig_SendRateMax :: 11;
+    k_ESteamNetworkingConfig_NagleTime :: 12;
+    k_ESteamNetworkingConfig_IP_AllowWithoutAuth :: 23;
+    k_ESteamNetworkingConfig_IPLocalHost_AllowWithoutAuth :: 52;
+    k_ESteamNetworkingConfig_MTU_PacketSize :: 32;
+    k_ESteamNetworkingConfig_MTU_DataSize :: 33;
+    k_ESteamNetworkingConfig_Unencrypted :: 34;
+    k_ESteamNetworkingConfig_SymmetricConnect :: 37;
+    k_ESteamNetworkingConfig_LocalVirtualPort :: 38;
+    k_ESteamNetworkingConfig_DualWifi_Enable :: 39;
+    k_ESteamNetworkingConfig_EnableDiagnosticsUI :: 46;
+    k_ESteamNetworkingConfig_SendTimeSincePreviousPacket :: 59;
     k_ESteamNetworkingConfig_FakePacketLoss_Send :: 2;
     k_ESteamNetworkingConfig_FakePacketLoss_Recv :: 3;
     k_ESteamNetworkingConfig_FakePacketLag_Send :: 4;
     k_ESteamNetworkingConfig_FakePacketLag_Recv :: 5;
+    k_ESteamNetworkingConfig_FakePacketJitter_Send_Avg :: 53;
+    k_ESteamNetworkingConfig_FakePacketJitter_Send_Max :: 54;
+    k_ESteamNetworkingConfig_FakePacketJitter_Send_Pct :: 55;
+    k_ESteamNetworkingConfig_FakePacketJitter_Recv_Avg :: 56;
+    k_ESteamNetworkingConfig_FakePacketJitter_Recv_Max :: 57;
+    k_ESteamNetworkingConfig_FakePacketJitter_Recv_Pct :: 58;
     k_ESteamNetworkingConfig_FakePacketReorder_Send :: 6;
     k_ESteamNetworkingConfig_FakePacketReorder_Recv :: 7;
     k_ESteamNetworkingConfig_FakePacketReorder_Time :: 8;
     k_ESteamNetworkingConfig_FakePacketDup_Send :: 26;
     k_ESteamNetworkingConfig_FakePacketDup_Recv :: 27;
     k_ESteamNetworkingConfig_FakePacketDup_TimeMax :: 28;
-    k_ESteamNetworkingConfig_TimeoutInitial :: 24;
-    k_ESteamNetworkingConfig_TimeoutConnected :: 25;
-    k_ESteamNetworkingConfig_SendBufferSize :: 9;
-    k_ESteamNetworkingConfig_SendRateMin :: 10;
-    k_ESteamNetworkingConfig_SendRateMax :: 11;
-    k_ESteamNetworkingConfig_NagleTime :: 12;
-    k_ESteamNetworkingConfig_IP_AllowWithoutAuth :: 23;
-    k_ESteamNetworkingConfig_MTU_PacketSize :: 32;
-    k_ESteamNetworkingConfig_MTU_DataSize :: 33;
-    k_ESteamNetworkingConfig_Unencrypted :: 34;
-    k_ESteamNetworkingConfig_EnumerateDevVars :: 35;
-    k_ESteamNetworkingConfig_SymmetricConnect :: 37;
-    k_ESteamNetworkingConfig_LocalVirtualPort :: 38;
+    k_ESteamNetworkingConfig_PacketTraceMaxBytes :: 41;
+    k_ESteamNetworkingConfig_FakeRateLimit_Send_Rate :: 42;
+    k_ESteamNetworkingConfig_FakeRateLimit_Send_Burst :: 43;
+    k_ESteamNetworkingConfig_FakeRateLimit_Recv_Rate :: 44;
+    k_ESteamNetworkingConfig_FakeRateLimit_Recv_Burst :: 45;
+    k_ESteamNetworkingConfig_OutOfOrderCorrectionWindowMicroseconds :: 51;
     k_ESteamNetworkingConfig_Callback_ConnectionStatusChanged :: 201;
     k_ESteamNetworkingConfig_Callback_AuthStatusChanged :: 202;
     k_ESteamNetworkingConfig_Callback_RelayNetworkStatusChanged :: 203;
     k_ESteamNetworkingConfig_Callback_MessagesSessionRequest :: 204;
     k_ESteamNetworkingConfig_Callback_MessagesSessionFailed :: 205;
     k_ESteamNetworkingConfig_Callback_CreateConnectionSignaling :: 206;
+    k_ESteamNetworkingConfig_Callback_FakeIPResult :: 207;
     k_ESteamNetworkingConfig_P2P_STUN_ServerList :: 103;
     k_ESteamNetworkingConfig_P2P_Transport_ICE_Enable :: 104;
     k_ESteamNetworkingConfig_P2P_Transport_ICE_Penalty :: 105;
     k_ESteamNetworkingConfig_P2P_Transport_SDR_Penalty :: 106;
+    k_ESteamNetworkingConfig_P2P_TURN_ServerList :: 107;
+    k_ESteamNetworkingConfig_P2P_TURN_UserList :: 108;
+    k_ESteamNetworkingConfig_P2P_TURN_PassList :: 109;
+    k_ESteamNetworkingConfig_P2P_Transport_ICE_Implementation :: 110;
     k_ESteamNetworkingConfig_SDRClient_ConsecutitivePingTimeoutsFailInitial :: 19;
     k_ESteamNetworkingConfig_SDRClient_ConsecutitivePingTimeoutsFail :: 20;
     k_ESteamNetworkingConfig_SDRClient_MinPingsBeforePingAccurate :: 21;
     k_ESteamNetworkingConfig_SDRClient_SingleSocket :: 22;
     k_ESteamNetworkingConfig_SDRClient_ForceRelayCluster :: 29;
-    k_ESteamNetworkingConfig_SDRClient_DebugTicketAddress :: 30;
+    k_ESteamNetworkingConfig_SDRClient_DevTicket :: 30;
     k_ESteamNetworkingConfig_SDRClient_ForceProxyAddr :: 31;
     k_ESteamNetworkingConfig_SDRClient_FakeClusterPing :: 36;
+    k_ESteamNetworkingConfig_SDRClient_LimitPingProbesToNearestN :: 60;
     k_ESteamNetworkingConfig_LogLevel_AckRTT :: 13;
     k_ESteamNetworkingConfig_LogLevel_PacketDecode :: 14;
     k_ESteamNetworkingConfig_LogLevel_Message :: 15;
     k_ESteamNetworkingConfig_LogLevel_PacketGaps :: 16;
     k_ESteamNetworkingConfig_LogLevel_P2PRendezvous :: 17;
     k_ESteamNetworkingConfig_LogLevel_SDRRelayPings :: 18;
+    k_ESteamNetworkingConfig_ECN :: 999;
+    k_ESteamNetworkingConfig_SDRClient_EnableTOSProbes :: 998;
+    k_ESteamNetworkingConfig_DELETED_EnumerateDevVars :: 35;
     k_ESteamNetworkingConfigValue__Force32Bit :: 2147483647;
 }
 
@@ -4781,6 +5671,13 @@ ESteamNetworkingSocketsDebugOutputType :: enum s32 {
     k_ESteamNetworkingSocketsDebugOutputType__Force32Bit :: 2147483647;
 }
 
+ESteamAPIInitResult :: enum s32 {
+    k_ESteamAPIInitResult_OK :: 0;
+    k_ESteamAPIInitResult_FailedGeneric :: 1;
+    k_ESteamAPIInitResult_NoSteamClient :: 2;
+    k_ESteamAPIInitResult_VersionMismatch :: 3;
+}
+
 EServerMode :: enum s32 {
     eServerModeInvalid :: 0;
     eServerModeNoAuthentication :: 1;
@@ -4790,19 +5687,19 @@ EServerMode :: enum s32 {
 
 SteamIPAddress_t :: struct {
     union {
-        m_rgubIPv6 : [16] uint8 ;
-        RgubIPv6 : [16] uint8 ;
+        m_rgubIPv6 : [16]uint8 #align 1;
+        RgubIPv6 : [16]uint8 #align 1;
     }
     union {
-        m_eType : ESteamIPType;
-        Type : ESteamIPType;
+        m_eType : ESteamIPType #align 1;
+        Type : ESteamIPType #align 1;
     }
 }
 
 FriendGameInfo_t :: struct {
     union {
-        m_gameID : CGameID;
-        GameID : CGameID;
+        m_gameID : CGameID #align 1;
+        GameID : CGameID #align 1;
     }
     union {
         m_unGameIP : uint32;
@@ -4817,19 +5714,19 @@ FriendGameInfo_t :: struct {
         QueryPort : uint16;
     }
     union {
-        m_steamIDLobby : CSteamID;
-        SteamIDLobby : CSteamID;
+        m_steamIDLobby : CSteamID #align 1;
+        SteamIDLobby : CSteamID #align 1;
     }
 }
 
 MatchMakingKeyValuePair_t :: struct {
     union {
-        m_szKey : [256] char ;
-        Key : [256] char ;
+        m_szKey : [256]char;
+        Key : [256]char;
     }
     union {
-        m_szValue : [256] char ;
-        Value : [256] char ;
+        m_szValue : [256]char;
+        Value : [256]char;
     }
 }
 
@@ -4866,16 +5763,16 @@ gameserveritem_t :: struct {
         DoNotRefresh : bool;
     }
     union {
-        m_szGameDir : [32] char ;
-        GameDir : [32] char ;
+        m_szGameDir : [32]char;
+        GameDir : [32]char;
     }
     union {
-        m_szMap : [32] char ;
-        Map : [32] char ;
+        m_szMap : [32]char;
+        Map : [32]char;
     }
     union {
-        m_szGameDescription : [64] char ;
-        GameDescription : [64] char ;
+        m_szGameDescription : [64]char;
+        GameDescription : [64]char;
     }
     union {
         m_nAppID : uint32;
@@ -4910,16 +5807,24 @@ gameserveritem_t :: struct {
         ServerVersion : s32;
     }
     union {
-        m_szServerName : [64] char ;
-        ServerName : [64] char ;
+        m_szServerName : [64]char;
+        ServerName : [64]char;
     }
     union {
-        m_szGameTags : [128] char ;
-        GameTags : [128] char ;
+        m_szGameTags : [128]char;
+        GameTags : [128]char;
     }
     union {
-        m_steamID : CSteamID;
-        SteamID : CSteamID;
+        m_steamID : CSteamID #align 1;
+        SteamID : CSteamID #align 1;
+    }
+    union {
+        m_nCurrentFriendCount : s32;
+        CurrentFriendCount : s32;
+    }
+    union {
+        m_nTotalFriendCount : s32;
+        TotalFriendCount : s32;
     }
 }
 
@@ -4929,15 +5834,15 @@ SteamPartyBeaconLocation_t :: struct {
         Type : ESteamPartyBeaconLocationType;
     }
     union {
-        m_ulLocationID : uint64;
-        LocationID : uint64;
+        m_ulLocationID : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        LocationID : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
 }
 
 SteamParamStringArray_t :: struct {
     union {
-        m_ppStrings : **char ;
-        Strings : **char ;
+        m_ppStrings : **char #align STEAM_CALLBACK_ALIGNMENT;
+        Strings : **char #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_nNumStrings : int32;
@@ -4947,8 +5852,8 @@ SteamParamStringArray_t :: struct {
 
 LeaderboardEntry_t :: struct {
     union {
-        m_steamIDUser : CSteamID;
-        SteamIDUser : CSteamID;
+        m_steamIDUser : CSteamID #align 1;
+        SteamIDUser : CSteamID #align 1;
     }
     union {
         m_nGlobalRank : int32;
@@ -4963,8 +5868,8 @@ LeaderboardEntry_t :: struct {
         Details : int32;
     }
     union {
-        m_hUGC : UGCHandle_t;
-        UGC : UGCHandle_t;
+        m_hUGC : UGCHandle_t #align STEAM_CALLBACK_ALIGNMENT;
+        UGC : UGCHandle_t #align STEAM_CALLBACK_ALIGNMENT;
     }
 }
 
@@ -5004,34 +5909,34 @@ P2PSessionState_t :: struct {
 }
 
 InputAnalogActionData_t :: struct {
-    eMode : EInputSourceMode;
-    x : float;
-    y : float;
-    bActive : bool;
+    eMode : EInputSourceMode #align 1;
+    x : float #align 1;
+    y : float #align 1;
+    bActive : bool #align 1;
 }
 
 InputDigitalActionData_t :: struct {
-    bState : bool;
-    bActive : bool;
+    bState : bool #align 1;
+    bActive : bool #align 1;
 }
 
 InputMotionData_t :: struct {
-    rotQuatX : float;
-    rotQuatY : float;
-    rotQuatZ : float;
-    rotQuatW : float;
-    posAccelX : float;
-    posAccelY : float;
-    posAccelZ : float;
-    rotVelX : float;
-    rotVelY : float;
-    rotVelZ : float;
+    rotQuatX : float #align 1;
+    rotQuatY : float #align 1;
+    rotQuatZ : float #align 1;
+    rotQuatW : float #align 1;
+    posAccelX : float #align 1;
+    posAccelY : float #align 1;
+    posAccelZ : float #align 1;
+    rotVelX : float #align 1;
+    rotVelY : float #align 1;
+    rotVelZ : float #align 1;
 }
 
 SteamUGCDetails_t :: struct {
     union {
-        m_nPublishedFileId : PublishedFileId_t;
-        PublishedFileId : PublishedFileId_t;
+        m_nPublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
+        PublishedFileId : PublishedFileId_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_eResult : EResult;
@@ -5050,16 +5955,16 @@ SteamUGCDetails_t :: struct {
         ConsumerAppID : AppId_t;
     }
     union {
-        m_rgchTitle : [129] char ;
-        RgchTitle : [129] char ;
+        m_rgchTitle : [129]char;
+        RgchTitle : [129]char;
     }
     union {
-        m_rgchDescription : [8000] char ;
-        RgchDescription : [8000] char ;
+        m_rgchDescription : [8000]char;
+        RgchDescription : [8000]char;
     }
     union {
-        m_ulSteamIDOwner : uint64;
-        SteamIDOwner : uint64;
+        m_ulSteamIDOwner : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        SteamIDOwner : uint64 #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_rtimeCreated : uint32;
@@ -5090,20 +5995,20 @@ SteamUGCDetails_t :: struct {
         TagsTruncated : bool;
     }
     union {
-        m_rgchTags : [1025] char ;
-        RgchTags : [1025] char ;
+        m_rgchTags : [1025]char;
+        RgchTags : [1025]char;
     }
     union {
-        m_hFile : UGCHandle_t;
-        File : UGCHandle_t;
+        m_hFile : UGCHandle_t #align STEAM_CALLBACK_ALIGNMENT;
+        File : UGCHandle_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
-        m_hPreviewFile : UGCHandle_t;
-        PreviewFile : UGCHandle_t;
+        m_hPreviewFile : UGCHandle_t #align STEAM_CALLBACK_ALIGNMENT;
+        PreviewFile : UGCHandle_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
-        m_pchFileName : [260] char ;
-        FileName : [260] char ;
+        m_pchFileName : [260]char;
+        FileName : [260]char;
     }
     union {
         m_nFileSize : int32;
@@ -5114,8 +6019,8 @@ SteamUGCDetails_t :: struct {
         PreviewFileSize : int32;
     }
     union {
-        m_rgchURL : [256] char ;
-        RgchURL : [256] char ;
+        m_rgchURL : [256]char;
+        RgchURL : [256]char;
     }
     union {
         m_unVotesUp : uint32;
@@ -5133,12 +6038,16 @@ SteamUGCDetails_t :: struct {
         m_unNumChildren : uint32;
         NumChildren : uint32;
     }
+    union {
+        m_ulTotalFilesSize : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+        TotalFilesSize : uint64 #align STEAM_CALLBACK_ALIGNMENT;
+    }
 }
 
 SteamItemDetails_t :: struct {
     union {
-        m_itemId : SteamItemInstanceID_t;
-        ItemId : SteamItemInstanceID_t;
+        m_itemId : SteamItemInstanceID_t #align STEAM_CALLBACK_ALIGNMENT;
+        ItemId : SteamItemInstanceID_t #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_iDefinition : SteamItemDef_t;
@@ -5154,23 +6063,72 @@ SteamItemDetails_t :: struct {
     }
 }
 
+RemotePlayInputMouseMotion_t :: struct {
+    union {
+        m_bAbsolute : bool;
+        Absolute : bool;
+    }
+    union {
+        m_flNormalizedX : float;
+        NormalizedX : float;
+    }
+    union {
+        m_flNormalizedY : float;
+        NormalizedY : float;
+    }
+    union {
+        m_nDeltaX : s32;
+        DeltaX : s32;
+    }
+    union {
+        m_nDeltaY : s32;
+        DeltaY : s32;
+    }
+}
+
+RemotePlayInputMouseWheel_t :: struct {
+    union {
+        m_eDirection : ERemotePlayMouseWheelDirection;
+        Direction : ERemotePlayMouseWheelDirection;
+    }
+    union {
+        m_flAmount : float;
+        Amount : float;
+    }
+}
+
+RemotePlayInputKey_t :: struct {
+    union {
+        m_eScancode : s32;
+        Scancode : s32;
+    }
+    union {
+        m_unModifiers : uint32;
+        Modifiers : uint32;
+    }
+    union {
+        m_unKeycode : uint32;
+        Keycode : uint32;
+    }
+}
+
 SteamNetworkingIPAddr :: struct {
-    m_ipv6 : [16] uint8 ;
-    m_port : uint16;
+    m_ipv6 : [16]uint8 #align 1;
+    m_port : uint16 #align 1;
 }
 
 SteamNetworkingIdentity :: struct {
     union {
-        m_eType : ESteamNetworkingIdentityType;
-        Type : ESteamNetworkingIdentityType;
+        m_eType : ESteamNetworkingIdentityType #align 1;
+        Type : ESteamNetworkingIdentityType #align 1;
     }
     union {
-        m_cbSize : s32;
-        Size : s32;
+        m_cbSize : s32 #align 1;
+        Size : s32 #align 1;
     }
     union {
-        m_szUnknownRawString : [128] char ;
-        UnknownRawString : [128] char ;
+        m_szUnknownRawString : [128]char #align 1;
+        UnknownRawString : [128]char #align 1;
     }
 }
 
@@ -5180,8 +6138,8 @@ SteamNetConnectionInfo_t :: struct {
         IdentityRemote : SteamNetworkingIdentity;
     }
     union {
-        m_nUserData : int64;
-        UserData : int64;
+        m_nUserData : int64 #align STEAM_CALLBACK_ALIGNMENT;
+        UserData : int64 #align STEAM_CALLBACK_ALIGNMENT;
     }
     union {
         m_hListenSocket : HSteamListenSocket;
@@ -5209,21 +6167,21 @@ SteamNetConnectionInfo_t :: struct {
         EndReason : s32;
     }
     union {
-        m_szEndDebug : [128] char ;
-        EndDebug : [128] char ;
+        m_szEndDebug : [128]char;
+        EndDebug : [128]char;
     }
     union {
-        m_szConnectionDescription : [128] char ;
-        ConnectionDescription : [128] char ;
+        m_szConnectionDescription : [128]char;
+        ConnectionDescription : [128]char;
     }
     union {
-        m_eTransportKind : ESteamNetTransportKind;
-        TransportKind : ESteamNetTransportKind;
+        m_nFlags : s32;
+        Flags : s32;
     }
-    reserved : [63] uint32 ;
+    reserved : [63]uint32;
 }
 
-SteamNetworkingQuickConnectionStatus :: struct {
+SteamNetConnectionRealTimeStatus_t :: struct {
     union {
         m_eState : ESteamNetworkingConnectionState;
         State : ESteamNetworkingConnectionState;
@@ -5273,16 +6231,41 @@ SteamNetworkingQuickConnectionStatus :: struct {
         SentUnackedReliable : s32;
     }
     union {
-        m_usecQueueTime : SteamNetworkingMicroseconds;
-        UsecQueueTime : SteamNetworkingMicroseconds;
+        m_usecQueueTime : SteamNetworkingMicroseconds #align STEAM_CALLBACK_ALIGNMENT;
+        UsecQueueTime : SteamNetworkingMicroseconds #align STEAM_CALLBACK_ALIGNMENT;
     }
-    reserved : [16] uint32 ;
+    union {
+        m_usecMaxJitter : int32;
+        UsecMaxJitter : int32;
+    }
+    reserved : [15]uint32;
+}
+
+SteamNetConnectionRealTimeLaneStatus_t :: struct {
+    union {
+        m_cbPendingUnreliable : s32;
+        PendingUnreliable : s32;
+    }
+    union {
+        m_cbPendingReliable : s32;
+        PendingReliable : s32;
+    }
+    union {
+        m_cbSentUnackedReliable : s32;
+        SentUnackedReliable : s32;
+    }
+    _reservePad1 : s32;
+    union {
+        m_usecQueueTime : SteamNetworkingMicroseconds #align STEAM_CALLBACK_ALIGNMENT;
+        UsecQueueTime : SteamNetworkingMicroseconds #align STEAM_CALLBACK_ALIGNMENT;
+    }
+    reserved : [10]uint32;
 }
 
 SteamNetworkingMessage_t :: struct {
     union {
-        m_pData : *void ;
-        Data : *void ;
+        m_pData : *void;
+        Data : *void;
     }
     union {
         m_cbSize : s32;
@@ -5325,10 +6308,15 @@ SteamNetworkingMessage_t :: struct {
         m_nUserData : int64;
         UserData : int64;
     }
+    union {
+        m_idxLane : uint16;
+        Lane : uint16;
+    }
+    _pad1__ : uint16;
 }
 
 SteamNetworkPingLocation_t :: struct {
-    m_data : [512] uint8 ;
+    m_data : [512]uint8;
 }
 
 SteamNetworkingConfigValue_t :: struct {
@@ -5343,24 +6331,12 @@ SteamNetworkingConfigValue_t :: struct {
     m_int64 : int64_t;
 }
 
-SteamNetworkingPOPIDRender :: struct {
-    buf : [8] char ;
-}
-
-SteamNetworkingIdentityRender :: struct {
-    buf : [128] char ;
-}
-
-SteamNetworkingIPAddrRender :: struct {
-    buf : [48] char ;
-}
-
 SteamDatagramHostedAddress :: struct {
     union {
         m_cbSize : s32;
         Size : s32;
     }
-    m_data : [128] char ;
+    m_data : [128]char;
 }
 
 SteamDatagramGameCoordinatorServerLogin :: struct {
@@ -5376,8 +6352,8 @@ SteamDatagramGameCoordinatorServerLogin :: struct {
         AppData : s32;
     }
     union {
-        m_appData : [2048] char ;
-        Data : [2048] char ;
+        m_appData : [2048]char;
+        Data : [2048]char;
     }
 }
 
@@ -5393,31 +6369,17 @@ lint64 :: s64;
 ulint64 :: u64;
 intp :: s64;
 uintp :: u64;
-Salt_t :: [8] u8;
-GID_t :: u64;
-JobID_t :: u64;
-TxnID_t :: u64;
-PackageId_t :: uint;
-BundleId_t :: uint;
 AppId_t :: uint;
-AssetClassId_t :: u64;
-PhysicalItemId_t :: uint;
 DepotId_t :: uint;
 RTime32 :: uint;
-CellID_t :: uint;
 SteamAPICall_t :: u64;
 AccountID_t :: uint;
-PartnerId_t :: uint;
-ManifestId_t :: u64;
-SiteId_t :: u64;
 PartyBeaconID_t :: u64;
 HAuthTicket :: uint;
-PFNLegacyKeyRegistration :: *void;
-PFNLegacyKeyInstalled :: *void;
 PFNPreMinidumpCallback :: *void;
-BREAKPAD_HANDLE :: *void;
 HSteamPipe :: s32;
 HSteamUser :: s32;
+SteamErrMsg :: [1024] char;
 FriendsGroupID_t :: s16;
 HServerListRequest :: *void;
 HServerQuery :: s32;
@@ -5436,6 +6398,7 @@ InputHandle_t :: u64;
 InputActionSetHandle_t :: u64;
 InputDigitalActionHandle_t :: u64;
 InputAnalogActionHandle_t :: u64;
+SteamInputActionEventCallbackPointer :: #type (event: *SteamInputActionEvent_t) #c_call;
 ControllerHandle_t :: u64;
 ControllerActionSetHandle_t :: u64;
 ControllerDigitalActionHandle_t :: u64;
@@ -5447,12 +6410,15 @@ SteamItemInstanceID_t :: u64;
 SteamItemDef_t :: s32;
 SteamInventoryResult_t :: s32;
 SteamInventoryUpdateHandle_t :: u64;
+TimelineEventHandle_t :: u64;
 RemotePlaySessionID_t :: uint;
+RemotePlayCursorID_t :: uint;
 FnSteamNetConnectionStatusChanged :: *void;
 FnSteamNetAuthenticationStatusChanged :: *void;
 FnSteamRelayNetworkStatusChanged :: *void;
 FnSteamNetworkingMessagesSessionRequest :: *void;
 FnSteamNetworkingMessagesSessionFailed :: *void;
+FnSteamNetworkingFakeIPResult :: *void;
 HSteamNetConnection :: uint;
 HSteamListenSocket :: uint;
 HSteamNetPollGroup :: uint;
@@ -5469,8 +6435,8 @@ ISteamMatchmakingServerListResponse :: struct {};
 ISteamMatchmakingPingResponse :: struct {};
 ISteamMatchmakingPlayersResponse :: struct {};
 ISteamMatchmakingRulesResponse :: struct {};
+ISteamMatchmakingServerFriendsResponse :: struct {};
 ISteamMatchmakingServers :: struct {};
-ISteamGameSearch :: struct {};
 ISteamParties :: struct {};
 ISteamRemoteStorage :: struct {};
 ISteamUserStats :: struct {};
@@ -5478,12 +6444,10 @@ ISteamApps :: struct {};
 ISteamNetworking :: struct {};
 ISteamScreenshots :: struct {};
 ISteamMusic :: struct {};
-ISteamMusicRemote :: struct {};
 ISteamHTTP :: struct {};
 ISteamInput :: struct {};
 ISteamController :: struct {};
 ISteamUGC :: struct {};
-ISteamAppList :: struct {};
 
 EHTMLMouseButton :: enum s32 {
     eHTMLMouseButton_Left :: 0;
@@ -5491,49 +6455,51 @@ EHTMLMouseButton :: enum s32 {
     eHTMLMouseButton_Middle :: 2;
 }
 
-EMouseCursor :: enum s32 {
-    dc_user :: 0;
-    dc_none :: 1;
-    dc_arrow :: 2;
-    dc_ibeam :: 3;
-    dc_hourglass :: 4;
-    dc_waitarrow :: 5;
-    dc_crosshair :: 6;
-    dc_up :: 7;
-    dc_sizenw :: 8;
-    dc_sizese :: 9;
-    dc_sizene :: 10;
-    dc_sizesw :: 11;
-    dc_sizew :: 12;
-    dc_sizee :: 13;
-    dc_sizen :: 14;
-    dc_sizes :: 15;
-    dc_sizewe :: 16;
-    dc_sizens :: 17;
-    dc_sizeall :: 18;
-    dc_no :: 19;
-    dc_hand :: 20;
-    dc_blank :: 21;
-    dc_middle_pan :: 22;
-    dc_north_pan :: 23;
-    dc_north_east_pan :: 24;
-    dc_east_pan :: 25;
-    dc_south_east_pan :: 26;
-    dc_south_pan :: 27;
-    dc_south_west_pan :: 28;
-    dc_west_pan :: 29;
-    dc_north_west_pan :: 30;
-    dc_alias :: 31;
-    dc_cell :: 32;
-    dc_colresize :: 33;
-    dc_copycur :: 34;
-    dc_verticaltext :: 35;
-    dc_rowresize :: 36;
-    dc_zoomin :: 37;
-    dc_zoomout :: 38;
-    dc_help :: 39;
-    dc_custom :: 40;
-    dc_last :: 41;
+EHTMLMouseCursor :: enum s32 {
+    k_EHTMLMouseCursor_User :: 0;
+    k_EHTMLMouseCursor_None :: 1;
+    k_EHTMLMouseCursor_Arrow :: 2;
+    k_EHTMLMouseCursor_IBeam :: 3;
+    k_EHTMLMouseCursor_Hourglass :: 4;
+    k_EHTMLMouseCursor_WaitArrow :: 5;
+    k_EHTMLMouseCursor_Crosshair :: 6;
+    k_EHTMLMouseCursor_Up :: 7;
+    k_EHTMLMouseCursor_SizeNW :: 8;
+    k_EHTMLMouseCursor_SizeSE :: 9;
+    k_EHTMLMouseCursor_SizeNE :: 10;
+    k_EHTMLMouseCursor_SizeSW :: 11;
+    k_EHTMLMouseCursor_SizeW :: 12;
+    k_EHTMLMouseCursor_SizeE :: 13;
+    k_EHTMLMouseCursor_SizeN :: 14;
+    k_EHTMLMouseCursor_SizeS :: 15;
+    k_EHTMLMouseCursor_SizeWE :: 16;
+    k_EHTMLMouseCursor_SizeNS :: 17;
+    k_EHTMLMouseCursor_SizeAll :: 18;
+    k_EHTMLMouseCursor_No :: 19;
+    k_EHTMLMouseCursor_Hand :: 20;
+    k_EHTMLMouseCursor_Blank :: 21;
+    k_EHTMLMouseCursor_MiddlePan :: 22;
+    k_EHTMLMouseCursor_NorthPan :: 23;
+    k_EHTMLMouseCursor_NorthEastPan :: 24;
+    k_EHTMLMouseCursor_EastPan :: 25;
+    k_EHTMLMouseCursor_SouthEastPan :: 26;
+    k_EHTMLMouseCursor_SouthPan :: 27;
+    k_EHTMLMouseCursor_SouthWestPan :: 28;
+    k_EHTMLMouseCursor_WestPan :: 29;
+    k_EHTMLMouseCursor_NorthWestPan :: 30;
+    k_EHTMLMouseCursor_Alias :: 31;
+    k_EHTMLMouseCursor_Cell :: 32;
+    k_EHTMLMouseCursor_ColResize :: 33;
+    k_EHTMLMouseCursor_CopyCur :: 34;
+    k_EHTMLMouseCursor_VerticalText :: 35;
+    k_EHTMLMouseCursor_RowResize :: 36;
+    k_EHTMLMouseCursor_ZoomIn :: 37;
+    k_EHTMLMouseCursor_ZoomOut :: 38;
+    k_EHTMLMouseCursor_Help :: 39;
+    k_EHTMLMouseCursor_Custom :: 40;
+    k_EHTMLMouseCursor_SizeNWSE :: 41;
+    k_EHTMLMouseCursor_SizeNESW :: 42;
+    k_EHTMLMouseCursor_last :: 43;
 }
 
 EHTMLKeyModifiers :: enum_flags u32 {
@@ -5544,6 +6510,7 @@ EHTMLKeyModifiers :: enum_flags u32 {
 }
 ISteamHTMLSurface :: struct {};
 ISteamInventory :: struct {};
+ISteamTimeline :: struct {};
 ISteamVideo :: struct {};
 ISteamParentalSettings :: struct {};
 ISteamRemotePlay :: struct {};
@@ -5552,5 +6519,7 @@ ISteamNetworkingSockets :: struct {};
 ISteamNetworkingUtils :: struct {};
 ISteamGameServer :: struct {};
 ISteamGameServerStats :: struct {};
+ISteamNetworkingFakeUDPPort :: struct {};
+ScePadTriggerEffectParam :: struct {}
 ISteamNetworkingConnectionSignaling :: struct {}
 ISteamNetworkingSignalingRecvContext :: struct {}

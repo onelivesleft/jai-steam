@@ -32,7 +32,10 @@ CreateBrowser :: (pchUserAgent: *char, pchUserCSS: *char, code: Code) -> SteamAP
         RegisterCallResult(
             call_result_id,
             (result: HTML_BrowserReady_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }

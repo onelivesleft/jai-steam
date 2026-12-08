@@ -36,8 +36,8 @@ steam_build_step :: (message: *Message) {
             }
         }
 
-        case .COMPILATION_PHASE;
-        phase_message := cast (*Message_Phase) message;
+        case .PHASE;
+        phase_message := cast(*Message_Phase) message;
         phase := phase_message.phase;
 
         if phase == .TYPECHECKED_ALL_WE_CAN {

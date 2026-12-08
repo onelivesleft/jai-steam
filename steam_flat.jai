@@ -3,7 +3,7 @@
 // SteamAPI_Init must be called before using any other API functions. If it fails, an
 // error message will be output to the debugger (or stderr) with further information.
 SteamAPI_Init :: () -> bool {
-	if SteamAPI_Init_Internal() {
+	if SteamAPI_InitFlat(null) == .k_ESteamAPIInitResult_OK {
 		SteamAPI_ManualDispatch_Init(); // We have to use manual dispatch, so let's just always call this
 		return true;
 	}
@@ -124,7 +124,7 @@ SteamAPI_ManualDispatch_FreeLastCallback :: (hSteamPipe: HSteamPipe) #foreign st
 
 /// Return the call result for the specified call on the specified pipe.  You really should
 /// only call this in a handler for SteamAPICallCompleted_t callback.
-SteamAPI_ManualDispatch_GetAPICallResult :: (hSteamPipe: HSteamPipe, hSteamAPICall: SteamAPICall_t, pCallback: *void, cubCallback: int, iCallbackExpected: int, pbFailed: *bool) -> bool #foreign steam;
+SteamAPI_ManualDispatch_GetAPICallResult :: (hSteamPipe: HSteamPipe, hSteamAPICall: SteamAPICall_t, pCallback: *void, cubCallback: s32, iCallbackExpected: s32, pbFailed: *bool) -> bool #foreign steam;
 
 
 
@@ -145,7 +145,7 @@ for message, is_call_result: SteamAPI_Callbacks {
 		if message.call_result_id == {
 			case .NumberOfCurrentPlayers_t;
 			if !message.io_failure {
-				number_of_current_players := << cast(*NumberOfCurrentPlayers_t) message.data;
+				number_of_current_players := (.*) cast(*NumberOfCurrentPlayers_t) message.data;
 				if number_of_current_players.m_bSuccess
 					print("Num Players: %\n", number_of_current_players.m_cPlayers);
 				else
@@ -161,8 +161,8 @@ for message, is_call_result: SteamAPI_Callbacks {
 			case .GameOverlayActivated_t;
 			info := cast(*GameOverlayActivated_t) message.data;
 			print("\n---\nOverlay active: %\n", cast(bool) info.m_bActive);
-			steam_userstats := SteamAPI_SteamUserStats_v012();
-			handle := SteamAPI_ISteamUserStats_GetNumberOfCurrentPlayers(steam_userstats);
+			steam_userstats := SteamUserStats();
+			handle := GetNumberOfCurrentPlayers(steam_userstats);
 			print("Requesting #players, handle = %\n", formatInt(handle, base=16));
 		}
 	}
@@ -192,16 +192,16 @@ SteamGameServer_GetHSteamPipe :: ()  -> HSteamPipe #foreign steam;
 
 
 SteamAPI_Callbacks : struct {};
-for_expansion :: (_: *type_of(SteamAPI_Callbacks), body: Code, flags: For_Flags) #expand {
-	steam_pipe := SteamAPI_GetHSteamPipe();
-	#insert,scope() for_expansion_message_loop;
+for_expansion :: (_: *type_of(SteamAPI_Callbacks), body: Code, flags: For_Flags, iterators: Scope, body_scope: Scope) #expand {
+    steam_pipe := SteamAPI_GetHSteamPipe();
+    #insert,scope() for_expansion_message_loop;
 }
 
 
 SteamGameServer_Callbacks : struct {};
-for_expansion :: (_: *type_of(SteamGameServer_Callbacks), body: Code, flags: For_Flags) #expand {
-	steam_pipe := SteamGameServer_GetHSteamPipe();
-	#insert,scope() for_expansion_message_loop;
+for_expansion :: (_: *type_of(SteamGameServer_Callbacks), body: Code, flags: For_Flags, iterators: Scope, body_scope: Scope) #expand {
+    steam_pipe := SteamGameServer_GetHSteamPipe();
+    #insert,scope() for_expansion_message_loop;
 }
 
 
@@ -209,62 +209,59 @@ for_expansion :: (_: *type_of(SteamGameServer_Callbacks), body: Code, flags: For
 
 
 for_expansion_message_loop :: #code {
-	#assert(flags == 0); // no options are supported
+    #assert(flags == 0);
 
-	`it : SteamAPI_CallbackMessage;
-	`it_index : bool;
+    SteamAPI_ManualDispatch_RunFrame(steam_pipe);
 
-	SteamAPI_ManualDispatch_RunFrame(steam_pipe);
+    callback: CallbackMsg_t;
+    while SteamAPI_ManualDispatch_GetNextCallback(steam_pipe, *callback) {
+        defer SteamAPI_ManualDispatch_FreeLastCallback(steam_pipe);
 
-	callback: CallbackMsg_t;
+        it: SteamAPI_CallbackMessage;
+        it.callback = *callback;
+        it.m_iCallback = callback.m_iCallback;
+        it.data = callback.m_pubParam;
+        it_index := callback.m_iCallback == SteamAPICallCompleted_t.k_iCallback;
 
-	while SteamAPI_ManualDispatch_GetNextCallback(steam_pipe, *callback) {
-		defer SteamAPI_ManualDispatch_FreeLastCallback(steam_pipe);
+        call_result: *void;
+        defer {
+            #if !use_temporary_storage {
+                if call_result  free(call_result);
+            }
+        }
 
-		if callback.m_iCallback == SteamAPICallCompleted_t.k_iCallback {
-			completed_call_result := cast(*SteamAPICallCompleted_t) callback.m_pubParam;
+        if it_index {
+            completed := cast(*SteamAPICallCompleted_t) callback.m_pubParam;
+            #if use_temporary_storage
+                call_result = talloc(completed.m_cubParam);
+            else
+                call_result = alloc(completed.m_cubParam);
 
-			call_result : *void;
-			#if use_temporary_storage {
-				call_result = temporary_alloc(completed_call_result.m_cubParam);
-			}
-			else {
-				call_result = alloc(completed_call_result.m_cubParam);
-				defer free(call_result);
-			}
+            if !SteamAPI_ManualDispatch_GetAPICallResult(
+                steam_pipe, completed.m_hAsyncCall, call_result, cast(s32) completed.m_cubParam,
+                cast(s32) completed.m_iCallback, *it.io_failure)
+                continue;
 
-			io_failure := false;
-			if SteamAPI_ManualDispatch_GetAPICallResult(
-				steam_pipe, completed_call_result.m_hAsyncCall, call_result, completed_call_result.m_cubParam, completed_call_result.m_iCallback, *io_failure)
-			{
-				it.m_iCallback = completed_call_result.m_iCallback;
-				it.m_hAsyncCall = completed_call_result.m_hAsyncCall;
-				it.data = call_result;
-				it.callback = *callback;
-				it.call_result = completed_call_result;
-				it.io_failure = io_failure;
-				it_index = true;
+            it.data = call_result;
+            it.m_iCallback = cast(s32) completed.m_iCallback;
+            it.m_hAsyncCall = completed.m_hAsyncCall;
+            it.call_result = completed;
+        }
 
-				//#insert (break = #assert(false)) body; // @TODO
-				#insert body;
-			}
-
-			//#if !use_temporary_storage  free(call_result);
-		}
-		else {
-			it.m_iCallback = callback.m_iCallback;
-			it.data = callback.m_pubParam;
-			it.callback = *callback;
-			it_index = false;
-
-			//#insert (break = #assert(false)) body; // @TODO
-			#insert body;
-		}
-	}
+        #scope_bind(iterators)(it, it_index);
+        #insert,scope(body_scope) body;
+    }
 };
 
 
-SteamAPI_Init_Internal :: () -> bool #foreign steam "SteamAPI_Init";
+#scope_export
+
+
+// The raw SDK entry point. Call SteamAPI_ManualDispatch_Init after successful initialization.
+SteamAPI_InitFlat :: (error_message: *SteamErrMsg) -> ESteamAPIInitResult #foreign steam;
+
+
+#scope_module
 
 
 #if OS == .WINDOWS {

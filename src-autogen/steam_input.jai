@@ -1,8 +1,8 @@
 steam_input : *ISteamInput;
 
 
-InitInput :: inline () -> bool {
-    return SteamAPI_ISteamInput_Init(steam_input);
+InitInput :: inline (bExplicitlyCallRunFrame: bool) -> bool {
+    return SteamAPI_ISteamInput_Init(steam_input, bExplicitlyCallRunFrame);
 }
 
 
@@ -11,13 +11,38 @@ ShutdownInput :: inline () -> bool {
 }
 
 
-RunFrame :: inline () {
-    SteamAPI_ISteamInput_RunFrame(steam_input);
+SetInputActionManifestFilePath :: inline (pchInputActionManifestAbsolutePath: *char) -> bool {
+    return SteamAPI_ISteamInput_SetInputActionManifestFilePath(steam_input, pchInputActionManifestAbsolutePath);
+}
+
+
+RunFrame :: inline (bReservedValue: bool) {
+    SteamAPI_ISteamInput_RunFrame(steam_input, bReservedValue);
+}
+
+
+BWaitForData :: inline (bWaitForever: bool, unTimeout: uint32) -> bool {
+    return SteamAPI_ISteamInput_BWaitForData(steam_input, bWaitForever, unTimeout);
+}
+
+
+BNewDataAvailable :: inline () -> bool {
+    return SteamAPI_ISteamInput_BNewDataAvailable(steam_input);
 }
 
 
 GetConnectedControllers :: inline (handlesOut: *InputHandle_t) -> s32 {
     return SteamAPI_ISteamInput_GetConnectedControllers(steam_input, handlesOut);
+}
+
+
+EnableDeviceCallbacks :: inline () {
+    SteamAPI_ISteamInput_EnableDeviceCallbacks(steam_input);
+}
+
+
+EnableActionEventCallbacks :: inline (pCallback: SteamInputActionEventCallbackPointer) {
+    SteamAPI_ISteamInput_EnableActionEventCallbacks(steam_input, pCallback);
 }
 
 
@@ -71,6 +96,11 @@ GetDigitalActionOrigins :: inline (inputHandle: InputHandle_t, actionSetHandle: 
 }
 
 
+GetStringForDigitalActionName :: inline (eActionHandle: InputDigitalActionHandle_t) -> string {
+    return to_string(SteamAPI_ISteamInput_GetStringForDigitalActionName(steam_input, eActionHandle));
+}
+
+
 GetAnalogActionHandle :: inline (pszActionName: *char) -> InputAnalogActionHandle_t {
     return SteamAPI_ISteamInput_GetAnalogActionHandle(steam_input, pszActionName);
 }
@@ -86,13 +116,28 @@ GetAnalogActionOrigins :: inline (inputHandle: InputHandle_t, actionSetHandle: I
 }
 
 
-GetGlyphForActionOrigin :: inline (eOrigin: EInputActionOrigin) -> string {
-    return to_string(SteamAPI_ISteamInput_GetGlyphForActionOrigin(steam_input, eOrigin));
+GetGlyphPNGForActionOrigin :: inline (eOrigin: EInputActionOrigin, eSize: ESteamInputGlyphSize, unFlags: uint32) -> string {
+    return to_string(SteamAPI_ISteamInput_GetGlyphPNGForActionOrigin(steam_input, eOrigin, eSize, unFlags));
+}
+
+
+GetGlyphSVGForActionOrigin :: inline (eOrigin: EInputActionOrigin, unFlags: uint32) -> string {
+    return to_string(SteamAPI_ISteamInput_GetGlyphSVGForActionOrigin(steam_input, eOrigin, unFlags));
+}
+
+
+GetGlyphForActionOrigin_Legacy :: inline (eOrigin: EInputActionOrigin) -> string {
+    return to_string(SteamAPI_ISteamInput_GetGlyphForActionOrigin_Legacy(steam_input, eOrigin));
 }
 
 
 GetStringForActionOrigin :: inline (eOrigin: EInputActionOrigin) -> string {
     return to_string(SteamAPI_ISteamInput_GetStringForActionOrigin(steam_input, eOrigin));
+}
+
+
+GetStringForAnalogActionName :: inline (eActionHandle: InputAnalogActionHandle_t) -> string {
+    return to_string(SteamAPI_ISteamInput_GetStringForAnalogActionName(steam_input, eActionHandle));
 }
 
 
@@ -111,18 +156,28 @@ TriggerVibration :: inline (inputHandle: InputHandle_t, usLeftSpeed: u16, usRigh
 }
 
 
+TriggerVibrationExtended :: inline (inputHandle: InputHandle_t, usLeftSpeed: u16, usRightSpeed: u16, usLeftTriggerSpeed: u16, usRightTriggerSpeed: u16) {
+    SteamAPI_ISteamInput_TriggerVibrationExtended(steam_input, inputHandle, usLeftSpeed, usRightSpeed, usLeftTriggerSpeed, usRightTriggerSpeed);
+}
+
+
+TriggerSimpleHapticEvent :: inline (inputHandle: InputHandle_t, eHapticLocation: EControllerHapticLocation, nIntensity: uint8, nGainDB: char, nOtherIntensity: uint8, nOtherGainDB: char) {
+    SteamAPI_ISteamInput_TriggerSimpleHapticEvent(steam_input, inputHandle, eHapticLocation, nIntensity, nGainDB, nOtherIntensity, nOtherGainDB);
+}
+
+
 SetLEDColor :: inline (inputHandle: InputHandle_t, nColorR: uint8, nColorG: uint8, nColorB: uint8, nFlags: u32) {
     SteamAPI_ISteamInput_SetLEDColor(steam_input, inputHandle, nColorR, nColorG, nColorB, nFlags);
 }
 
 
-TriggerHapticPulse :: inline (inputHandle: InputHandle_t, eTargetPad: ESteamControllerPad, usDurationMicroSec: u16) {
-    SteamAPI_ISteamInput_TriggerHapticPulse(steam_input, inputHandle, eTargetPad, usDurationMicroSec);
+Legacy_TriggerHapticPulse :: inline (inputHandle: InputHandle_t, eTargetPad: ESteamControllerPad, usDurationMicroSec: u16) {
+    SteamAPI_ISteamInput_Legacy_TriggerHapticPulse(steam_input, inputHandle, eTargetPad, usDurationMicroSec);
 }
 
 
-TriggerRepeatedHapticPulse :: inline (inputHandle: InputHandle_t, eTargetPad: ESteamControllerPad, usDurationMicroSec: u16, usOffMicroSec: u16, unRepeat: u16, nFlags: u32) {
-    SteamAPI_ISteamInput_TriggerRepeatedHapticPulse(steam_input, inputHandle, eTargetPad, usDurationMicroSec, usOffMicroSec, unRepeat, nFlags);
+Legacy_TriggerRepeatedHapticPulse :: inline (inputHandle: InputHandle_t, eTargetPad: ESteamControllerPad, usDurationMicroSec: u16, usOffMicroSec: u16, unRepeat: u16, nFlags: u32) {
+    SteamAPI_ISteamInput_Legacy_TriggerRepeatedHapticPulse(steam_input, inputHandle, eTargetPad, usDurationMicroSec, usOffMicroSec, unRepeat, nFlags);
 }
 
 
@@ -173,4 +228,14 @@ GetDeviceBindingRevision :: inline (inputHandle: InputHandle_t, pMajor: *s32, pM
 
 GetRemotePlaySessionID :: inline (inputHandle: InputHandle_t) -> uint32 {
     return SteamAPI_ISteamInput_GetRemotePlaySessionID(steam_input, inputHandle);
+}
+
+
+GetSessionInputConfigurationSettings :: inline () -> uint16 {
+    return SteamAPI_ISteamInput_GetSessionInputConfigurationSettings(steam_input);
+}
+
+
+SetDualSenseTriggerEffect :: inline (inputHandle: InputHandle_t, pParam: *ScePadTriggerEffectParam) {
+    SteamAPI_ISteamInput_SetDualSenseTriggerEffect(steam_input, inputHandle, pParam);
 }

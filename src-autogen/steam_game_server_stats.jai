@@ -22,7 +22,10 @@ ServerRequestUserStats :: (steamIDUser: uint64_steamid, code: Code) -> SteamAPIC
         RegisterCallResult(
             call_result_id,
             (result: GSStatsReceived_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -91,7 +94,10 @@ ServerStoreUserStats :: (steamIDUser: uint64_steamid, code: Code) -> SteamAPICal
         RegisterCallResult(
             call_result_id,
             (result: GSStatsStored_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }

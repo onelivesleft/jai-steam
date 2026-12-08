@@ -1,9 +1,9 @@
 // Jai wrapper for `Steamworks SDK`
 
-JAI_STEAM_VERSION :: "1.51.0";
+JAI_STEAM_VERSION :: "1.65.0";
 
-STEAMWORKS_SDK_VERSION        :: "1.51";
-STEAMCLIENT_INTERFACE_VERSION :: "SteamClient020";
+STEAMWORKS_SDK_VERSION        :: "1.65";
+STEAMCLIENT_INTERFACE_VERSION :: "SteamClient023";
 
 
 #module_parameters (
@@ -47,8 +47,7 @@ path_to_exe :: "./";
 
 #run {
     build_options := get_build_options();
-    build_options.output_type = .NO_OUTPUT;
-    set_build_options(build_options);
+    set_build_options_dc(.{do_output = false});
 
     build_options.output_type = .EXECUTABLE;
     build_options.output_executable_name = your_exe;

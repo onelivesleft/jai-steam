@@ -1,11 +1,6 @@
 steam_user_stats : *ISteamUserStats;
 
 
-RequestCurrentStats :: inline () -> bool {
-    return SteamAPI_ISteamUserStats_RequestCurrentStats(steam_user_stats);
-}
-
-
 GetStatInt32 :: inline (pchName: *char, pData: *int32) -> bool {
     return SteamAPI_ISteamUserStats_GetStatInt32(steam_user_stats, pchName, pData);
 }
@@ -102,7 +97,10 @@ RequestUserStats :: (steamIDUser: uint64_steamid, code: Code) -> SteamAPICall_t 
         RegisterCallResult(
             call_result_id,
             (result: UserStatsReceived_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -156,7 +154,10 @@ FindOrCreateLeaderboard :: (pchLeaderboardName: *char, eLeaderboardSortMethod: E
         RegisterCallResult(
             call_result_id,
             (result: LeaderboardFindResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -185,7 +186,10 @@ FindLeaderboard :: (pchLeaderboardName: *char, code: Code) -> SteamAPICall_t #ex
         RegisterCallResult(
             call_result_id,
             (result: LeaderboardFindResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -234,7 +238,10 @@ DownloadLeaderboardEntries :: (hSteamLeaderboard: SteamLeaderboard_t, eLeaderboa
         RegisterCallResult(
             call_result_id,
             (result: LeaderboardScoresDownloaded_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -263,7 +270,10 @@ DownloadLeaderboardEntriesForUsers :: (hSteamLeaderboard: SteamLeaderboard_t, pr
         RegisterCallResult(
             call_result_id,
             (result: LeaderboardScoresDownloaded_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -297,7 +307,10 @@ UploadLeaderboardScore :: (hSteamLeaderboard: SteamLeaderboard_t, eLeaderboardUp
         RegisterCallResult(
             call_result_id,
             (result: LeaderboardScoreUploaded_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -326,7 +339,10 @@ AttachLeaderboardUGC :: (hSteamLeaderboard: SteamLeaderboard_t, hUGC: UGCHandle_
         RegisterCallResult(
             call_result_id,
             (result: LeaderboardUGCSet_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -355,7 +371,10 @@ GetNumberOfCurrentPlayers :: (code: Code) -> SteamAPICall_t #expand {
         RegisterCallResult(
             call_result_id,
             (result: NumberOfCurrentPlayers_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -384,7 +403,10 @@ RequestGlobalAchievementPercentages :: (code: Code) -> SteamAPICall_t #expand {
         RegisterCallResult(
             call_result_id,
             (result: GlobalAchievementPercentagesReady_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -428,7 +450,10 @@ RequestGlobalStats :: (nHistoryDays: s32, code: Code) -> SteamAPICall_t #expand 
         RegisterCallResult(
             call_result_id,
             (result: GlobalStatsReceived_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }

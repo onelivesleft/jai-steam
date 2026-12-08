@@ -107,7 +107,10 @@ CheckFileSignature :: (szFileName: *char, code: Code) -> SteamAPICall_t #expand 
         RegisterCallResult(
             call_result_id,
             (result: CheckFileSignature_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -182,4 +185,39 @@ FilterText :: inline (eContext: ETextFilteringContext, sourceSteamID: uint64_ste
 
 GetIPv6ConnectivityState :: inline (eProtocol: ESteamIPv6ConnectivityProtocol) -> ESteamIPv6ConnectivityState {
     return SteamAPI_ISteamUtils_GetIPv6ConnectivityState(steam_utils, eProtocol);
+}
+
+
+ShowFloatingGamepadTextInput :: inline (eKeyboardMode: EFloatingGamepadTextInputMode, nTextFieldXPosition: s32, nTextFieldYPosition: s32, nTextFieldWidth: s32, nTextFieldHeight: s32) -> bool {
+    return SteamAPI_ISteamUtils_ShowFloatingGamepadTextInput(steam_utils, eKeyboardMode, nTextFieldXPosition, nTextFieldYPosition, nTextFieldWidth, nTextFieldHeight);
+}
+
+
+SetGameLauncherMode :: inline (bLauncherMode: bool) {
+    SteamAPI_ISteamUtils_SetGameLauncherMode(steam_utils, bLauncherMode);
+}
+
+
+DismissFloatingGamepadTextInput :: inline () -> bool {
+    return SteamAPI_ISteamUtils_DismissFloatingGamepadTextInput(steam_utils);
+}
+
+
+DismissGamepadTextInput :: inline () -> bool {
+    return SteamAPI_ISteamUtils_DismissGamepadTextInput(steam_utils);
+}
+
+
+IsRunningOnSteamHardware :: inline () -> ESteamHardwareType {
+    return SteamAPI_ISteamUtils_IsRunningOnSteamHardware(steam_utils);
+}
+
+
+GetSteamHardwareDefaultConfig :: inline () -> ESteamHardwareDefaultConfig {
+    return SteamAPI_ISteamUtils_GetSteamHardwareDefaultConfig(steam_utils);
+}
+
+
+IsRunningUnderProton :: inline () -> bool {
+    return SteamAPI_ISteamUtils_IsRunningUnderProton(steam_utils);
 }

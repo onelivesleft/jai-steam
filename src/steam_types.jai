@@ -50,6 +50,49 @@ STEAM_INPUT_MIN_ANALOG_ACTION_DATA :: -1.0;
 STEAM_INPUT_MAX_ANALOG_ACTION_DATA ::  1.0;
 
 
+// VALVE_CALLBACK_PACK_LARGE on Windows, VALVE_CALLBACK_PACK_SMALL on Linux and macOS.
+#if OS == .WINDOWS {
+    STEAM_CALLBACK_ALIGNMENT :: 8;
+} else {
+    STEAM_CALLBACK_ALIGNMENT :: 4;
+}
+
+RemotePlayInput_t :: struct {
+    union {
+        m_unSessionID: RemotePlaySessionID_t;
+        SessionID: RemotePlaySessionID_t;
+    }
+    union {
+        m_eType: ERemotePlayInputType;
+        Type: ERemotePlayInputType;
+    }
+    union {
+        m_MouseMotion: RemotePlayInputMouseMotion_t;
+        m_eMouseButton: ERemotePlayMouseButton;
+        m_MouseWheel: RemotePlayInputMouseWheel_t;
+        m_Key: RemotePlayInputKey_t;
+        padding: [56] char;
+    }
+}
+
+// SteamInputActionEvent_t contains a packed union omitted by steam_api.json.
+SteamInputActionEvent_t :: struct {
+    controllerHandle: InputHandle_t #align 1;
+    eEventType: ESteamInputActionEventType #align 1;
+    AnalogAction_t :: struct {
+        actionHandle: InputAnalogActionHandle_t #align 1;
+        analogActionData: InputAnalogActionData_t #align 1;
+    }
+    DigitalAction_t :: struct {
+        actionHandle: InputDigitalActionHandle_t #align 1;
+        digitalActionData: InputDigitalActionData_t #align 1;
+    }
+    union {
+        analogAction: AnalogAction_t;
+        digitalAction: DigitalAction_t;
+    }
+}
+
 //
 // controller
 //
@@ -173,7 +216,7 @@ SteamDatagramRelayAuthTicket :: struct {
 CallbackMsg_t :: struct {
 	m_hSteamUser : HSteamUser;  // Specific user to whom this callback applies.
 	m_iCallback  : s32;         // Callback identifier.  (Corresponds to the k_iCallback enum in the callback structure.)
-	m_pubParam   : *uint8;      // Points to the callback structure
+	m_pubParam   : *uint8 #align STEAM_CALLBACK_ALIGNMENT;      // Points to the callback structure
 	m_cubParam   : s32;         // Size of the data pointed to by m_pubParam
 };
 
