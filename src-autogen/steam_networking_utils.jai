@@ -76,6 +76,21 @@ SetDebugOutputFunction :: inline (eDetailLevel: ESteamNetworkingSocketsDebugOutp
 }
 
 
+IsFakeIPv4 :: inline (nIPv4: uint32) -> bool {
+    return SteamAPI_ISteamNetworkingUtils_IsFakeIPv4(steam_networking_utils, nIPv4);
+}
+
+
+GetIPv4FakeIPType :: inline (nIPv4: uint32) -> ESteamNetworkingFakeIPType {
+    return SteamAPI_ISteamNetworkingUtils_GetIPv4FakeIPType(steam_networking_utils, nIPv4);
+}
+
+
+GetRealIdentityForFakeIP :: inline (fakeIP: *SteamNetworkingIPAddr, pOutRealIdentity: *SteamNetworkingIdentity) -> EResult {
+    return SteamAPI_ISteamNetworkingUtils_GetRealIdentityForFakeIP(steam_networking_utils, fakeIP, pOutRealIdentity);
+}
+
+
 SetGlobalConfigValueInt32 :: inline (eValue: ESteamNetworkingConfigValue, val: int32) -> bool {
     return SteamAPI_ISteamNetworkingUtils_SetGlobalConfigValueInt32(steam_networking_utils, eValue, val);
 }
@@ -111,27 +126,32 @@ SetConnectionConfigValueString :: inline (hConn: HSteamNetConnection, eValue: ES
 }
 
 
-SteamNetConnectionStatusChanged :: inline (fnCallback: FnSteamNetConnectionStatusChanged) -> bool {
+SetGlobalCallback_SteamNetConnectionStatusChanged :: inline (fnCallback: FnSteamNetConnectionStatusChanged) -> bool {
     return SteamAPI_ISteamNetworkingUtils_SetGlobalCallback_SteamNetConnectionStatusChanged(steam_networking_utils, fnCallback);
 }
 
 
-SteamNetAuthenticationStatusChanged :: inline (fnCallback: FnSteamNetAuthenticationStatusChanged) -> bool {
+SetGlobalCallback_SteamNetAuthenticationStatusChanged :: inline (fnCallback: FnSteamNetAuthenticationStatusChanged) -> bool {
     return SteamAPI_ISteamNetworkingUtils_SetGlobalCallback_SteamNetAuthenticationStatusChanged(steam_networking_utils, fnCallback);
 }
 
 
-SteamRelayNetworkStatusChanged :: inline (fnCallback: FnSteamRelayNetworkStatusChanged) -> bool {
+SetGlobalCallback_SteamRelayNetworkStatusChanged :: inline (fnCallback: FnSteamRelayNetworkStatusChanged) -> bool {
     return SteamAPI_ISteamNetworkingUtils_SetGlobalCallback_SteamRelayNetworkStatusChanged(steam_networking_utils, fnCallback);
 }
 
 
-MessagesSessionRequest :: inline (fnCallback: FnSteamNetworkingMessagesSessionRequest) -> bool {
+SetGlobalCallback_FakeIPResult :: inline (fnCallback: FnSteamNetworkingFakeIPResult) -> bool {
+    return SteamAPI_ISteamNetworkingUtils_SetGlobalCallback_FakeIPResult(steam_networking_utils, fnCallback);
+}
+
+
+SetGlobalCallback_MessagesSessionRequest :: inline (fnCallback: FnSteamNetworkingMessagesSessionRequest) -> bool {
     return SteamAPI_ISteamNetworkingUtils_SetGlobalCallback_MessagesSessionRequest(steam_networking_utils, fnCallback);
 }
 
 
-MessagesSessionFailed :: inline (fnCallback: FnSteamNetworkingMessagesSessionFailed) -> bool {
+SetGlobalCallback_MessagesSessionFailed :: inline (fnCallback: FnSteamNetworkingMessagesSessionFailed) -> bool {
     return SteamAPI_ISteamNetworkingUtils_SetGlobalCallback_MessagesSessionFailed(steam_networking_utils, fnCallback);
 }
 
@@ -151,11 +171,11 @@ GetConfigValue :: inline (eValue: ESteamNetworkingConfigValue, eScopeType: EStea
 }
 
 
-GetConfigValueInfo :: inline (eValue: ESteamNetworkingConfigValue, pOutName: **char, pOutDataType: *ESteamNetworkingConfigDataType, pOutScope: *ESteamNetworkingConfigScope, pOutNextValue: *ESteamNetworkingConfigValue) -> bool {
-    return SteamAPI_ISteamNetworkingUtils_GetConfigValueInfo(steam_networking_utils, eValue, pOutName, pOutDataType, pOutScope, pOutNextValue);
+GetConfigValueInfo :: inline (eValue: ESteamNetworkingConfigValue, pOutDataType: *ESteamNetworkingConfigDataType, pOutScope: *ESteamNetworkingConfigScope) -> string {
+    return to_string(SteamAPI_ISteamNetworkingUtils_GetConfigValueInfo(steam_networking_utils, eValue, pOutDataType, pOutScope));
 }
 
 
-GetFirstConfigValue :: inline () -> ESteamNetworkingConfigValue {
-    return SteamAPI_ISteamNetworkingUtils_GetFirstConfigValue(steam_networking_utils);
+IterateGenericEditableConfigValues :: inline (eCurrent: ESteamNetworkingConfigValue, bEnumerateDevVars: bool) -> ESteamNetworkingConfigValue {
+    return SteamAPI_ISteamNetworkingUtils_IterateGenericEditableConfigValues(steam_networking_utils, eCurrent, bEnumerateDevVars);
 }

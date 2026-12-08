@@ -4,16 +4,13 @@
 #load "steam_game_server_utils.jai";
 #load "steam_matchmaking.jai";
 #load "steam_matchmaking_servers.jai";
-#load "steam_game_search.jai";
 #load "steam_parties.jai";
 #load "steam_remote_storage.jai";
 #load "steam_user_stats.jai";
 #load "steam_apps.jai";
-#load "steam_game_server_apps.jai";
 #load "steam_game_server_networking.jai";
 #load "steam_screenshots.jai";
 #load "steam_music.jai";
-#load "steam_music_remote.jai";
 #load "steam_http.jai";
 #load "steam_game_server_http.jai";
 #load "steam_input.jai";
@@ -22,6 +19,7 @@
 #load "steam_html_surface.jai";
 #load "steam_inventory.jai";
 #load "steam_game_server_inventory.jai";
+#load "steam_timeline.jai";
 #load "steam_video.jai";
 #load "steam_parental_settings.jai";
 #load "steam_remote_play.jai";

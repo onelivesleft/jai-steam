@@ -11,7 +11,6 @@
 
 #load "src/string.jai";
 #load "src/json.jai";
-#load "src/singletons_v151.jai";
 
 
 steam_client_header :: "src/steam_client_header.jai";
@@ -33,6 +32,7 @@ callbacks_filename      :: "src-autogen/partial_steam_callbacks.jai";
 
 // There doesn't seem to be definitions for these in Valve's flat files
 kludges :: string.[
+    "ScePadTriggerEffectParam",
     "ISteamNetworkingConnectionSignaling",  // introduced in v1.51
     "ISteamNetworkingSignalingRecvContext", // introduced in v1.51
 ];
@@ -43,10 +43,28 @@ files_appended_to_flat :: string.[
 ];
 
 
+// Valve's JSON omits union members and does not describe header packing.
+handwritten_structs :: string.["SteamInputActionEvent_t", "RemotePlayInput_t"];
+byte_packed_structs :: string.[
+    "SteamIPAddress_t", "InputAnalogActionData_t", "InputDigitalActionData_t",
+    "InputMotionData_t", "SteamNetworkingIPAddr", "SteamNetworkingIdentity",
+];
+callback_packed_structs :: string.[
+    "FriendGameInfo_t", "gameserveritem_t", "SteamPartyBeaconLocation_t",
+    "SteamParamStringArray_t", "LeaderboardEntry_t", "SteamUGCDetails_t",
+    "SteamItemDetails_t", "SteamNetConnectionInfo_t", "SteamNetConnectionRealTimeStatus_t",
+    "SteamNetConnectionRealTimeLaneStatus_t",
+];
+fields_with_eight_byte_alignment :: string.[
+    "double", "int64", "uint64", "InputHandle_t",
+    "PartyBeaconID_t", "PublishedFileId_t", "SteamAPICall_t", "SteamItemInstanceID_t",
+    "SteamLeaderboardEntries_t", "SteamLeaderboard_t", "SteamNetConnectionInfo_t",
+    "SteamNetworkingMicroseconds", "SteamUGCDetails_t", "UGCHandle_t", "UGCQueryHandle_t",
+];
+
 singletons_to_ignore :: string.[
     "ISteamController", // deprecated and conflicts with `ISteamInput`
     "ISteamNetworking", // deprecated
-    "ISteamAppList",    // undocumented and conflicts with `ISteamApps`
 ];
 
 server_singletons :: string.[
@@ -60,7 +78,6 @@ server_singletons :: string.[
     "ISteamGameServerStats",
     "ISteamGameServerUGC",
     "ISteamGameServerUtils",
-    "ISteamGameServerNetworkingSockets",
 ];
 
 procs_to_ignore :: string.[
@@ -69,6 +86,7 @@ procs_to_ignore :: string.[
     "SteamAPI_ISteamNetworkingSockets_RunCallbacks",                       // handled by our own callback system
     "SteamAPI_ISteamNetworkingUtils_SteamNetworkingIPAddr_ToString",       // duplicate of the proc in SteamNetworkingIPAddr
     "SteamAPI_ISteamNetworkingUtils_SteamNetworkingIPAddr_ParseString",    // duplicate of the proc in SteamNetworkingIPAddr
+    "SteamAPI_ISteamNetworkingUtils_SteamNetworkingIPAddr_GetFakeIPType",   // duplicate of the proc in SteamNetworkingIPAddr
     "SteamAPI_ISteamNetworkingUtils_SteamNetworkingIdentity_ToString",     // duplicate of the proc in SteamNetworkingIdentity
     "SteamAPI_ISteamNetworkingUtils_SteamNetworkingIdentity_ParseString",  // duplicate of the proc in SteamNetworkingIdentity
 ];
@@ -165,9 +183,6 @@ callback_structnames : Table(string, s32);
 callresult_structnames : Table(string, bool);
 callresult_procnames : Table(string, string);
 
-current_namespace := "";
-
-
 main :: () {
     if !interface_version_matches() {
         print("\e[1;31m\nVersion mismatch between steam_client_header.jai and isteamclient.h\n\e[m");
@@ -229,9 +244,9 @@ main :: () {
         builder_to_string(*callbacks_callresults),
         builder_to_string(*callbacks_callbacks),
         builder_to_string(*callbacks_awaiting_callresults_count),
-        builder_to_string(*callbacks_awaiting_callresults_index)
+        builder_to_string(*callbacks_awaiting_callresults_index), "%"
     );
-    output(*callbacks_builder, "\n\n%", builder_to_string(*callbacks_enum));
+    output(*callbacks_builder, "\n\n%", builder_to_string(*callbacks_enum, do_reset = false));
     output(*callbacks_builder, "\n\n%", builder_to_string(*callbacks_struct));
     output(*callbacks_builder, "\n\n%", builder_to_string(*callbacks_types));
     output(*callbacks_builder, "\n%",   builder_to_string(*callbacks_procs));
@@ -267,26 +282,24 @@ SteamClient :: () -> *ISteamClient {
 }
 ___JAI);
 
+    section_name := "";
     for row: split(procs, "\n") {
+        if starts_with(row, "// ")  section_name = mid(row, 3);
         end_of_name := index_of_string(row, " :: (");
-        if end_of_name >= 0 {
-            underscore := end_of_name;
-            backward_til(row, #char "_", #code underscore);
-            if !is_letter(row[underscore + 1]) {
-                underscore -= 1;
-                backward_til(row, #char "_", #code underscore);
-            }
-            if row[underscore + 1] == #char "v" {
-                append(*file_builder, mid(row, 9, underscore));
-                append(*file_builder, mid(row, end_of_name));
-            }
-            else if mid(row, underscore - 2, end_of_name) == "_c_str"
-                append(*file_builder, mid(row, underscore - 1));
-            else
-                append(*file_builder, mid(row, underscore + 1));
-        }
-        else
+        if end_of_name < 0 {
             append(*file_builder, row);
+        } else {
+            proc_name := mid(row, 0, end_of_name);
+            method_prefix := sprint("SteamAPI_%_", section_name);
+            if starts_with(proc_name, method_prefix) {
+                append(*file_builder, mid(proc_name, method_prefix.count));
+            } else {
+                version_at := last_index_of_string(proc_name, "_v");
+                assert(starts_with(proc_name, "SteamAPI_Steam") && version_at >= 0);
+                append(*file_builder, mid(proc_name, 9, version_at));
+            }
+            append(*file_builder, mid(row, end_of_name));
+        }
         append(*file_builder, "\n");
     }
     append(*file_builder, types_string);
@@ -314,7 +327,6 @@ convert_steam_api_flat :: (file_data: string) {
     rows := split(file_data, "\n");
 
     in_header := true;
-    just_emit_newline := false;
 
     // steam_api_flat.h is autogenerated, therefor we make some assumptions
     // about parsing it.
@@ -334,14 +346,10 @@ convert_steam_api_flat :: (file_data: string) {
         if starts_with(row, "#") continue;
 
         line := strip(row);
-
-        if line == "" {
-            if !just_emit_newline  out("\n");
-            just_emit_newline = true;
+        if starts_with(line, "// A versioned accessor") || starts_with(line, "// Inline, unversioned accessor")
             continue;
-        }
-        else
-            just_emit_newline = false;
+
+        if line == ""  continue;
 
         if starts_with(line, "typedef") {
             // typedef old new; // comment
@@ -351,7 +359,7 @@ convert_steam_api_flat :: (file_data: string) {
         }
         else if starts_with(line, "//") {
             // // ClassName
-            out("%\n", line);
+            out("\n%\n", line);
             //out("% :: void;\n", split(line, " ")[1]);
         }
         else if starts_with(line, "S_API") {
@@ -359,7 +367,8 @@ convert_steam_api_flat :: (file_data: string) {
             sections := split(line, "(");
             header := split(sections[0], " ");
             if header.count == 4 && header[2] != "*" || header.count > 4 {
-                print("WTF on line %\n", line_number);
+                print("Unsupported declaration in % at line %\n", steam_api_flat, line_number);
+                exit(1);
             }
             return_type := header[1];
             return_is_pointer := false;
@@ -383,11 +392,6 @@ convert_steam_api_flat :: (file_data: string) {
                 proc_name = replace(proc_name, "_SteamAPI_", "_");
             }
 
-            class_end := 1;
-            forward_til(row, #char "_", #code class_end);
-            class_name := mid(proc_name, class_end);
-            belongs_to_singleton := contains(singletons_v151, class_name);
-
             out("% :: (", proc_name);
 
             if parameters.count > 1 || parameters[0] != "" {
@@ -406,8 +410,10 @@ convert_steam_api_flat :: (file_data: string) {
                             pointer_char = "*";
                         else if parts[1] == "**"
                             pointer_char = "**";
-                        else
-                            print("WTF on line %\n", line_number);
+                        else {
+                            print("Unsupported parameter in % at line %\n", steam_api_flat, line_number);
+                            exit(1);
+                        }
                     }
                     if parameter_type == "int"  parameter_type = "s32";
 
@@ -415,10 +421,8 @@ convert_steam_api_flat :: (file_data: string) {
                 }
             }
 
-            if return_type == "void"
+            if return_type == "void" && !return_is_pointer
                 out(") #foreign steam \"%\";\n", link_name);
-            else if return_type == "SteamAPICall_t"
-                out(") -> %1%2 #must #foreign steam \"%3\";\n", return_char, return_type, link_name);
             else
                 out(") -> %1%2 #foreign steam \"%3\";\n", return_char, return_type, link_name);
         }
@@ -431,40 +435,41 @@ convert_steam_api_flat :: (file_data: string) {
 
 convert_steam_api_json :: (file_data: string) {
     root, success := json_parse_string(file_data);
+    if !success {
+        print("Failed to parse %\n", steam_api_json);
+        exit(1);
+    }
 
     out :: types_out;
 
-    output_struct :: (bracket: int, field_name: string, old_field_type: string) {
-        sane_field_name := sane_name(field_name);
-        field_type := old_field_type;
-        if sane_field_name != field_name {
+    output_struct :: (field_name: string, c_type: string, pack: string) {
+        field_type := replace(c_type, "ISteamHTMLSurface::", "");
+        if field_type == "int"  field_type = "s32";
+        if ends_with(field_type, "**")
+            field_type = sprint("**%", strip(slice(field_type, 0, field_type.count - 2)));
+        else if ends_with(field_type, "*")
+            field_type = sprint("*%", strip(slice(field_type, 0, field_type.count - 1)));
+        else if contains(field_type, "(*)")
+            field_type = "*void";
 
-            if bracket == -1 {
-                out("    union {\n");
-                out("        % : %;\n", field_name, field_type);
-                out("        % : %;\n", sane_name(field_name), field_type);
-                out("    }\n");
-            }
-            else {
-                out("    union {\n");
-                out("        % : % %;\n", field_name,
-                                        slice(field_type, bracket, field_type.count - bracket),
-                                        slice(field_type, 0, bracket));
-                out("        % : % %;\n", sane_name(field_name),
-                                        slice(field_type, bracket, field_type.count - bracket),
-                                        slice(field_type, 0, bracket));
-                out("    }\n");
-            }
-        }
-        else {
-            if bracket == -1 {
-                out("    % : %;\n", field_name, field_type);
-            }
-            else {
-                out("    % : % %;\n", field_name,
-                                        slice(field_type, bracket, field_type.count - bracket),
-                                        slice(field_type, 0, bracket));
-            }
+        bracket := index_of_string(field_type, "[");
+        base_type := ifx bracket < 0 then field_type else strip(mid(field_type, 0, bracket));
+        alignment := "";
+        if pack == "1" || base_type == "CSteamID" || base_type == "CGameID" {
+            alignment = " #align 1";
+        } else if (pack && (starts_with(base_type, "*") || contains(fields_with_eight_byte_alignment, base_type)))
+            alignment = sprint(" #align %", pack);
+        if bracket >= 0
+            field_type = sprint("%%", mid(field_type, bracket), base_type);
+
+        sane_field_name := sane_name(field_name);
+        if sane_field_name == field_name {
+            out("    % : %%;\n", field_name, field_type, alignment);
+        } else {
+            out("    union {\n");
+            out("        % : %%;\n", field_name, field_type, alignment);
+            out("        % : %%;\n", sane_field_name, field_type, alignment);
+            out("    }\n");
         }
     }
 
@@ -523,6 +528,8 @@ convert_steam_api_json :: (file_data: string) {
                         const_name := get_str(object, "constname");
                         const_type := get_str(object, "consttype", type_replacements);
                         const_val  := get_str(object, "constval", const_val_replacements);
+                        if const_type == "float" && ends_with(const_val, "f")
+                            const_val.count -= 1;
                         out("% : % : %;\n", const_name, const_type, const_val);
                     }
                 }
@@ -534,7 +541,9 @@ convert_steam_api_json :: (file_data: string) {
                         object := it.value.object;
                         typedef_before := get_str(object, "type");
                         typedef_after  := get_str(object, "typedef");
-                        if contains(typedef_before, "(*)")
+                        if typedef_after == "SteamInputActionEventCallbackPointer"
+                            typedef_before = "#type (event: *SteamInputActionEvent_t) #c_call";
+                        else if contains(typedef_before, "(*)")
                             typedef_before = "*void";
                         else {
                             for typedef_replacements {
@@ -582,21 +591,17 @@ convert_steam_api_json :: (file_data: string) {
                     for node.value.array {
                         object := it.value.object;
                         struct_name := get_str(object, "struct");
+                        if contains(handwritten_structs, struct_name)  continue;
                         struct_fields := get_array(object, "fields");
+                        pack := "";
+                        if contains(byte_packed_structs, struct_name)  pack = "1";
+                        if contains(callback_packed_structs, struct_name)  pack = "STEAM_CALLBACK_ALIGNMENT";
                         out("\n% :: struct {\n", struct_name);
                         for struct_fields {
                             object := it.value.object;
                             field_name := get_str(object, "fieldname");
                             field_type := get_str(object, "fieldtype", type_replacements);
-                            if field_type == "int"  field_type = "s32";
-                            if ends_with(field_type, "**")
-                                field_type = sprint("**%", slice(field_type, 0, field_type.count - 2));
-                            else if ends_with(field_type, "*")
-                                field_type = sprint("*%", slice(field_type, 0, field_type.count - 1));
-                            else if contains(field_type, "(*)")
-                                field_type = "*void";
-                            bracket := index_of_string(field_type, "[");
-                            output_struct(bracket, field_name, field_type);
+                            output_struct(field_name, field_type, pack);
                         }
                         out("}\n");
                     }
@@ -625,22 +630,13 @@ convert_steam_api_json :: (file_data: string) {
                         out("    k_iCallback : s32 : %;\n", callback_id);
 
                         table_set(*callback_structnames, struct_name, callback_id);
+                        if !struct_fields.count  out("    _padding : u8;\n");
 
                         for struct_fields {
                             object := it.value.object;
                             field_name := get_str(object, "fieldname");
                             field_type := get_str(object, "fieldtype", type_replacements);
-                            if field_type == "int"  field_type = "s32";
-                            coloncolon := index_of_string(field_type, "::");
-                            if coloncolon != -1  field_type = slice(field_type, coloncolon + 2, field_type.count - (coloncolon + 2));
-                            if ends_with(field_type, "**")
-                                field_type = sprint("**%", slice(field_type, 0, field_type.count - 2));
-                            else if ends_with(field_type, "*")
-                                field_type = sprint("*%", slice(field_type, 0, field_type.count - 1));
-                            else if contains(field_type, "(*)")
-                                field_type = "*void";
-                            bracket := index_of_string(field_type, "[");
-                            output_struct(bracket, field_name, field_type);
+                            output_struct(field_name, field_type, "STEAM_CALLBACK_ALIGNMENT");
                         }
                         out("}\n");
                     }
@@ -650,7 +646,6 @@ convert_steam_api_json :: (file_data: string) {
     }
 
 
-    root_value : JSON_Value;
     gather_enums("", root);
     traverse_node("", root);
 
@@ -673,7 +668,7 @@ convert_steam_api_json :: (file_data: string) {
         //       and is presumably useless at this stage)
 
         if struct_name != "UserStatsUnloaded_t" && struct_name != "GSStatsUnloaded_t" && struct_name != "PS3TrophiesInstalled_t"
-            output(*callbacks_callbacks, "                case .%1;  for Callbacks.%1  it(<<cast(*%1) callback.m_pubParam);\n", struct_name);
+            output(*callbacks_callbacks, "                case .%1;  for Callbacks.%1  it((.*)cast(*%1) callback.m_pubParam);\n", struct_name);
         if struct_name != "GSStatsUnloaded_t" && struct_name != "PS3TrophiesInstalled_t"
             output(*callbacks_enum, "    % :: %;\n", struct_name, callback_id);
         output(*callbacks_struct, "    %1 : [..] %1_Callback;\n", struct_name);
@@ -695,7 +690,7 @@ RegisterCallback :: (callback: (%1) -> ()) {
     for callback_id, struct_name: callresult_structnames {
         found, call_result_id := table_find(*callback_structnames, struct_name);
         assert(found, sprint("Can't find callback ID for %", struct_name));
-        output(*callbacks_callresults, "                    case .%1;  run_call_results(CallResults.%1, completed_call_result.m_hAsyncCall, cast(*%1) call_result, io_failure);\n", struct_name);
+        output(*callbacks_callresults, "                    case .%1;  run_call_results(*CallResults.%1, completed_call_result.m_hAsyncCall, cast(*%1) call_result, io_failure);\n", struct_name);
         output(*callbacks_awaiting_callresults_count, "    for CallResults.%1  result += 1;\n", struct_name);
         output(*callbacks_enum, "    % :: %;\n", struct_name, call_result_id);
         output(*callbacks_struct, "    %1 : Table(SteamAPICall_t, [..] %1_CallResult);\n", struct_name);
@@ -710,18 +705,17 @@ RegisterCallResult :: (call_result_id: SteamAPICall_t, callback: (%1, bool) -> (
     }
     array_add(*procs, callback);
     table_set(*CallResults.%1, call_result_id, procs);
-    #if verbose  log("Registered CallResult: %1 = %%", call_result_id);
+    #if verbose  log("Registered CallResult: %1 = %2", call_result_id);
 }
 
-        ___JAI, struct_name);
+        ___JAI, struct_name, "%");
 
         output(*callresult_internal_procs, #string ___JAI
-run_call_results :: (callbacks: Table(SteamAPICall_t, [..] %1_CallResult), call_id: SteamAPICall_t, call_result: *%1, io_failure: bool) {
-    found, procs := table_find(*callbacks, call_id);
+run_call_results :: (callbacks: *Table(SteamAPICall_t, [..] %1_CallResult), call_id: SteamAPICall_t, call_result: *%1, io_failure: bool) {
+    found, procs := table_remove(callbacks, call_id);
     if found {
-        for procs  it(<<call_result, io_failure);
-        array_reset(*procs);
-        table_remove(*callbacks, call_id);
+        defer array_free(procs);
+        for procs  it((.*)call_result, io_failure);
     }
 }
 
@@ -737,7 +731,8 @@ run_call_results :: (callbacks: Table(SteamAPICall_t, [..] %1_CallResult), call_
 
     output(*callbacks_struct, "}");
     output(*callbacks_enum, "}");
-    output(*callbacks_procs, builder_to_string(*callresult_internal_procs));
+    append(*callbacks_procs, strip(builder_to_string(*callresult_internal_procs)));
+    append(*callbacks_procs, "\n");
 }
 
 
@@ -762,16 +757,16 @@ run_callbacks :: (steam_pipe: HSteamPipe, is_server: bool) {
 				call_result = alloc(call_result_size);
 
             #if verbose
-                log("Received CallResult: [%%] %%...", completed_call_result.m_iCallback, completed_call_result.m_hAsyncCall);
+                log("Received CallResult: [%5] %5...", completed_call_result.m_iCallback, completed_call_result.m_hAsyncCall);
 
 			io_failure := false;
 			if SteamAPI_ManualDispatch_GetAPICallResult(
-				steam_pipe, completed_call_result.m_hAsyncCall, call_result, call_result_size, completed_call_result.m_iCallback, *io_failure)
+				steam_pipe, completed_call_result.m_hAsyncCall, call_result, cast(s32) call_result_size, cast(s32) completed_call_result.m_iCallback, *io_failure)
 			{
                 #if verbose  log("Successfully got CallResult data");
                 call_result_id := cast(CallResultID) completed_call_result.m_iCallback;
                 if #complete call_result_id == {
-%                }
+%1                }
 			}
             else {
                 #if verbose  log("Failed to get CallResult data");
@@ -783,10 +778,10 @@ run_callbacks :: (steam_pipe: HSteamPipe, is_server: bool) {
             callback_id := cast(CallbackID) callback.m_iCallback;
 			if #complete callback_id == {
                 case .UserStatsUnloaded_t;
-                if is_server  for Callbacks.GSStatsUnloaded_t    it(<<cast(*GSStatsUnloaded_t) callback.m_pubParam);
-                else          for Callbacks.UserStatsUnloaded_t  it(<<cast(*UserStatsUnloaded_t) callback.m_pubParam);
+                if is_server  for Callbacks.GSStatsUnloaded_t    it((.*)cast(*GSStatsUnloaded_t) callback.m_pubParam);
+                else          for Callbacks.UserStatsUnloaded_t  it((.*)cast(*UserStatsUnloaded_t) callback.m_pubParam);
 
-%			 }
+%2			 }
 		}
 	}
 }
@@ -794,14 +789,14 @@ run_callbacks :: (steam_pipe: HSteamPipe, is_server: bool) {
 
 awaiting_call_results :: (steam_pipe: HSteamPipe) -> int {
     result := 0;
-%
+%3
     return result;
 }
 
 
 awaiting_call_results :: (steam_pipe: HSteamPipe, index: int) -> handle: SteamAPICall_t, callresult_type: s32 {
     count := -1;
-%
+%4
     return 0, 0;
 }
 
@@ -809,14 +804,14 @@ ___JAI
 
 
 get_str :: (object: *JSON_Object, key: string) -> string {
-    value, success := table_find(object, key);
+    success, value := table_find(object, key);
     if success  return value.value.str;
     else        return "";
 }
 
 
 get_str :: (object: *JSON_Object, key: string, replacements: [] Replacement) -> string {
-    value, success := table_find(object, key);
+    success, value := table_find(object, key);
     if success  {
         s := value.value.str;
         for replacements  s = replace(s, it.before, it.after);
@@ -828,21 +823,21 @@ get_str :: (object: *JSON_Object, key: string, replacements: [] Replacement) -> 
 
 
 get_int :: (object: *JSON_Object, key: string) -> int {
-    value, success := table_find(object, key);
+    success, value := table_find(object, key);
     if success  return cast(int) value.value.number;
     else        return 0;
 }
 
 
 get_obj :: (object: *JSON_Object, key: string) -> *JSON_Object {
-    value, success := table_find(object, key);
+    success, value := table_find(object, key);
     if success  return value.value.object;
     else        return null;
 }
 
 
 get_array :: (object: *JSON_Object, key: string) -> [..]JSON_Value {
-    value, success := table_find(object, key);
+    success, value := table_find(object, key);
     return value.value.array;
 }
 
@@ -863,8 +858,6 @@ generate_classes :: (file_data: string) {
 
     header_assign_out("#scope_module\n\n\nassign_all_singletons :: () {\n");
 
-    steam_api_current_type := "";
-
     row_index := 0;
     while row_index < rows.count {
         defer row_index += 1;
@@ -877,6 +870,7 @@ generate_classes :: (file_data: string) {
                 section_name = strip(mid(row, 3));
                 if section_name == "ISteamClient" {
                     in_singleton = true;
+                    class_name_override = section_name;
                     past_singleton_header = true;
                     current_singleton_row = -1;
                     singleton_instance, namespace = write_header(section_name, class_name_override);
@@ -909,9 +903,9 @@ generate_classes :: (file_data: string) {
 
             if !past_singleton_header {
                 i := index_of_string(row, "_v");
-                if i >= 0 {
+                if i >= 0 && i + 2 < row.count && starts_with(row, "SteamAPI_Steam") {
                     c := row[i + 2];
-                    if c >= #char "0" || c <= #char "9" {
+                    if c >= #char "0" && c <= #char "9" {
                         if !in_singleton {
                             in_singleton = true;
                             current_singleton_row = -1;
@@ -949,9 +943,13 @@ generate_classes :: (file_data: string) {
             past_singleton_header = true;
 
             if in_singleton {
-                short_name, long_name, parameters, returns, return_is_string := singleton_parts_from_flat(row);
+                short_name, long_name, parameters, returns, return_is_string := singleton_parts_from_flat(row, class_name_override);
                 if contains(procs_to_ignore, long_name)  continue;
+                if long_name == "SteamAPI_ISteamUser_GetAuthSessionTicket"
+                    parameters = sprint("% = null", parameters);
 
+                if long_name == "SteamAPI_ISteamRemoteStorage_FileExists"
+                    short_name = "RemoteStorageFileExists";
                 if short_name == "Init" || short_name == "Shutdown"
                     short_name = sprint("%1%2", short_name, mid(section_name, 6));
 
@@ -977,7 +975,7 @@ generate_classes :: (file_data: string) {
                 }
                 singleton_out("}\n");
 
-                struct_name, found := table_find(*callresult_procnames, long_name);
+                found, struct_name := table_find(*callresult_procnames, long_name);
                 if found {
                     singleton_out(#string ___JAI
 
@@ -998,7 +996,10 @@ generate_classes :: (file_data: string) {
         RegisterCallResult(
             call_result_id,
             (result: %6, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -1021,9 +1022,9 @@ generate_classes :: (file_data: string) {
 
     write_entire_file(steam_api_filename, builder_to_string(*steam_api_builder));
 
-    desired_singleton_count := 38 - singletons_to_ignore.count;
+    desired_singleton_count := 35 - singletons_to_ignore.count;
     if singleton_count != desired_singleton_count {
-        print("\e[1;31m\nSingleton count should be %! Has the version changed?\n\e[m", desired_singleton_count);
+        print("\e[1;31m\nExpected % singleton wrappers, generated %.\n\e[m", desired_singleton_count, singleton_count);
         exit(1);
     }
 }
@@ -1119,23 +1120,15 @@ strip_types :: (str: string) -> string {
 }
 
 
-singleton_parts_from_flat :: (row: string) -> short_name: string, long_name: string, parameters: string, returns: string, return_is_string: bool {
+singleton_parts_from_flat :: (row: string, class_name: string) -> short_name: string, long_name: string, parameters: string, returns: string, return_is_string: bool {
     return_is_string := false;
 
 
     i := 0;
     forward_til(row, #char " ", #code i);
 
-    short_start := i;
-    backward_til(row, #char "_", #code short_start);
-    if !is_letter(row[short_start + 1]) {
-        short_start -= 1;
-        backward_til(row, #char "_", #code short_start);
-    }
-    short_start += 1;
-
-    short_name := mid(row, short_start, i);
-    long_name  := mid(row, 0, i);
+    long_name := mid(row, 0, i);
+    short_name := mid(long_name, 10 + class_name.count);
 
     forward_til(row, #char "(", #code i);
     forward_til(row, #char ",", #char ")", #code i);
@@ -1171,10 +1164,7 @@ singleton_parts_from_flat :: (row: string) -> short_name: string, long_name: str
         }
     }
 
-    if returns == "SteamAPICall_t #must" {
-        returns = "SteamAPICall_t";
-    }
-    else if returns == "*char" {
+    if returns == "*char" {
         return_is_string = true;
         returns = "string";
     }

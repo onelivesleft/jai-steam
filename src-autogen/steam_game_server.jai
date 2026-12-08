@@ -116,28 +116,13 @@ ServerSetRegion :: inline (pszRegion: *char) {
 }
 
 
-ServerSendUserConnectAndAuthenticate :: inline (unIPClient: uint32, pvAuthBlob: *void, cubAuthBlobSize: uint32, pSteamIDUser: *CSteamID) -> bool {
-    return SteamAPI_ISteamGameServer_SendUserConnectAndAuthenticate(steam_game_server, unIPClient, pvAuthBlob, cubAuthBlobSize, pSteamIDUser);
+ServerSetAdvertiseServerActive :: inline (bActive: bool) {
+    SteamAPI_ISteamGameServer_SetAdvertiseServerActive(steam_game_server, bActive);
 }
 
 
-ServerCreateUnauthenticatedUserConnection :: inline () -> uint64_steamid {
-    return SteamAPI_ISteamGameServer_CreateUnauthenticatedUserConnection(steam_game_server);
-}
-
-
-ServerSendUserDisconnect :: inline (steamIDUser: uint64_steamid) {
-    SteamAPI_ISteamGameServer_SendUserDisconnect(steam_game_server, steamIDUser);
-}
-
-
-ServerBUpdateUserData :: inline (steamIDUser: uint64_steamid, pchPlayerName: *char, uScore: uint32) -> bool {
-    return SteamAPI_ISteamGameServer_BUpdateUserData(steam_game_server, steamIDUser, pchPlayerName, uScore);
-}
-
-
-ServerGetAuthSessionTicket :: inline (pTicket: *void, cbMaxTicket: s32, pcbTicket: *uint32) -> HAuthTicket {
-    return SteamAPI_ISteamGameServer_GetAuthSessionTicket(steam_game_server, pTicket, cbMaxTicket, pcbTicket);
+ServerGetAuthSessionTicket :: inline (pTicket: *void, cbMaxTicket: s32, pcbTicket: *uint32, pSnid: *SteamNetworkingIdentity) -> HAuthTicket {
+    return SteamAPI_ISteamGameServer_GetAuthSessionTicket(steam_game_server, pTicket, cbMaxTicket, pcbTicket, pSnid);
 }
 
 
@@ -192,7 +177,10 @@ ServerGetServerReputation :: (code: Code) -> SteamAPICall_t #expand {
         RegisterCallResult(
             call_result_id,
             (result: GSReputation_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -212,21 +200,6 @@ ServerHandleIncomingPacket :: inline (pData: *void, cbData: s32, srcIP: uint32, 
 
 ServerGetNextOutgoingPacket :: inline (pOut: *void, cbMaxOut: s32, pNetAdr: *uint32, pPort: *uint16) -> s32 {
     return SteamAPI_ISteamGameServer_GetNextOutgoingPacket(steam_game_server, pOut, cbMaxOut, pNetAdr, pPort);
-}
-
-
-ServerEnableHeartbeats :: inline (bActive: bool) {
-    SteamAPI_ISteamGameServer_EnableHeartbeats(steam_game_server, bActive);
-}
-
-
-ServerSetHeartbeatInterval :: inline (iHeartbeatInterval: s32) {
-    SteamAPI_ISteamGameServer_SetHeartbeatInterval(steam_game_server, iHeartbeatInterval);
-}
-
-
-ServerForceHeartbeat :: inline () {
-    SteamAPI_ISteamGameServer_ForceHeartbeat(steam_game_server);
 }
 
 
@@ -251,7 +224,10 @@ ServerAssociateWithClan :: (steamIDClan: uint64_steamid, code: Code) -> SteamAPI
         RegisterCallResult(
             call_result_id,
             (result: AssociateWithClanResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -280,9 +256,32 @@ ServerComputeNewPlayerCompatibility :: (steamIDNewPlayer: uint64_steamid, code: 
         RegisterCallResult(
             call_result_id,
             (result: ComputeNewPlayerCompatibilityResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
     return call_result_id;
+}
+
+
+ServerSendUserConnectAndAuthenticate_DEPRECATED :: inline (unIPClient: uint32, pvAuthBlob: *void, cubAuthBlobSize: uint32, pSteamIDUser: *CSteamID) -> bool {
+    return SteamAPI_ISteamGameServer_SendUserConnectAndAuthenticate_DEPRECATED(steam_game_server, unIPClient, pvAuthBlob, cubAuthBlobSize, pSteamIDUser);
+}
+
+
+ServerCreateUnauthenticatedUserConnection :: inline () -> uint64_steamid {
+    return SteamAPI_ISteamGameServer_CreateUnauthenticatedUserConnection(steam_game_server);
+}
+
+
+ServerSendUserDisconnect_DEPRECATED :: inline (steamIDUser: uint64_steamid) {
+    SteamAPI_ISteamGameServer_SendUserDisconnect_DEPRECATED(steam_game_server, steamIDUser);
+}
+
+
+ServerBUpdateUserData :: inline (steamIDUser: uint64_steamid, pchPlayerName: *char, uScore: uint32) -> bool {
+    return SteamAPI_ISteamGameServer_BUpdateUserData(steam_game_server, steamIDUser, pchPlayerName, uScore);
 }

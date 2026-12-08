@@ -5,7 +5,7 @@ call :setESC
 
 cls
 
-jai.exe build.jai -import_dir ../../
+jai.exe build.jai
 
 if NOT ["%errorlevel%"]==["0"] goto norun
 echo.

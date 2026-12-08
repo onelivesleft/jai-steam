@@ -7,7 +7,7 @@
 
 
 // `InitSteam` must be called before using any other API functions. If it fails, an
-// error message will be output to the debugger (or stderr) with further information.
+// error message from Steam is logged when verbose mode is enabled.
 // If you are not using a build script (which is required to automate registering callbacks)
 // then you must import this module with `has_build_script = false`, or it will be unable to find
 // the generated string code block.
@@ -164,19 +164,10 @@ SetBreakpadAppID :: (unAppID: uint32) {
 
 
 Steam_Init :: () -> success: bool {
-    success := SteamAPI_Init();
-    if !success {
-        if verbose {
-            print(#string ___
-Failed to init steam, this could be for one of the following reasons:
-* The Steam client isn't running. A running Steam client is required to provide implementations of the various Steamworks interfaces.
-* The Steam client couldn't determine the App ID of game. If you're running your application from the executable or debugger directly then you must have a steam_appid.txt in your game directory next to the executable, with your app ID in it and nothing else. Steam will look for this file in the current working directory. If you are running your executable from a different directory you may need to relocate the steam_appid.txt file.
-* Your application is not running under the same OS user context as the Steam client, such as a different user or administration access level.
-* Ensure that you own a license for the App ID on the currently active Steam account. Your game must show up in your Steam library.
-* Your App ID is not completely set up, i.e. in Release State: Unavailable, or it's missing default packages.
-            ___);
-        }
-
+    error_message: SteamErrMsg;
+    result := SteamAPI_InitFlat(*error_message);
+    if result != .k_ESteamAPIInitResult_OK {
+        #if verbose  log_error("Steam initialization failed (%): %", result, to_string(error_message.data));
         return false;
     }
 
@@ -222,7 +213,7 @@ else
 // More detailed documentation about the following calls can be found in `steam_flat.jai`,
 // but if you're using this version of the module you shouldn't need to worry about them.
 
-SteamAPI_Init :: () -> bool #foreign steam;
+SteamAPI_InitFlat :: (error_message: *SteamErrMsg) -> ESteamAPIInitResult #foreign steam;
 SteamAPI_Shutdown :: () #foreign steam;
 SteamAPI_RestartAppIfNecessary :: (unOwnAppID: uint32) -> bool #foreign steam;
 SteamAPI_ReleaseCurrentThreadMemory :: () #foreign steam;
@@ -235,7 +226,7 @@ SteamAPI_ManualDispatch_Init :: () #foreign steam;
 SteamAPI_ManualDispatch_RunFrame :: (hSteamPipe: HSteamPipe) #foreign steam;
 SteamAPI_ManualDispatch_GetNextCallback :: (hSteamPipe: HSteamPipe, pCallbackMsg: *CallbackMsg_t) -> bool #foreign steam;
 SteamAPI_ManualDispatch_FreeLastCallback :: (hSteamPipe: HSteamPipe) #foreign steam;
-SteamAPI_ManualDispatch_GetAPICallResult :: (hSteamPipe: HSteamPipe, hSteamAPICall: SteamAPICall_t, pCallback: *void, cubCallback: int, iCallbackExpected: int, pbFailed: *bool) -> bool #foreign steam;
+SteamAPI_ManualDispatch_GetAPICallResult :: (hSteamPipe: HSteamPipe, hSteamAPICall: SteamAPICall_t, pCallback: *void, cubCallback: s32, iCallbackExpected: s32, pbFailed: *bool) -> bool #foreign steam;
 
 steam_pipe : HSteamPipe;
 steam_server_pipe : HSteamPipe;

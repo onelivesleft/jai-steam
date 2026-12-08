@@ -37,7 +37,10 @@ JoinParty :: (ulBeaconID: PartyBeaconID_t, code: Code) -> SteamAPICall_t #expand
         RegisterCallResult(
             call_result_id,
             (result: JoinPartyCallback_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -76,7 +79,10 @@ CreateBeacon :: (unOpenSlots: uint32, pBeaconLocation: *SteamPartyBeaconLocation
         RegisterCallResult(
             call_result_id,
             (result: CreateBeaconCallback_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -115,7 +121,10 @@ ChangeNumOpenSlots :: (ulBeacon: PartyBeaconID_t, unOpenSlots: uint32, code: Cod
         RegisterCallResult(
             call_result_id,
             (result: ChangeNumOpenSlotsCallback_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }

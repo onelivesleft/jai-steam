@@ -6,35 +6,6 @@ GetPersonaName :: inline () -> string {
 }
 
 
-SetPersonaName :: inline (pchPersonaName: *char) -> SteamAPICall_t {
-    return SteamAPI_ISteamFriends_SetPersonaName(steam_friends, pchPersonaName);
-}
-
-SetPersonaName :: inline (pchPersonaName: *char, callback: (SetPersonaNameResponse_t, bool) -> ()) -> SteamAPICall_t {
-    call_result_id := SetPersonaName(pchPersonaName);
-    if call_result_id {
-        RegisterCallResult(
-            call_result_id,
-            callback
-        );
-    }
-    return call_result_id;
-}
-
-SetPersonaName :: (pchPersonaName: *char, code: Code) -> SteamAPICall_t #expand {
-    call_result_id := SetPersonaName(pchPersonaName);
-    if call_result_id {
-        RegisterCallResult(
-            call_result_id,
-            (result: SetPersonaNameResponse_t, io_failure: bool) -> () {
-                #insert,scope() code;
-            }
-        );
-    }
-    return call_result_id;
-}
-
-
 GetPersonaState :: inline () -> EPersonaState {
     return SteamAPI_ISteamFriends_GetPersonaState(steam_friends);
 }
@@ -161,7 +132,10 @@ DownloadClanActivityCounts :: (psteamIDClans: *CSteamID, cClansToRequest: s32, c
         RegisterCallResult(
             call_result_id,
             (result: DownloadClanActivityCountsResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -260,7 +234,10 @@ RequestClanOfficerList :: (steamIDClan: uint64_steamid, code: Code) -> SteamAPIC
         RegisterCallResult(
             call_result_id,
             (result: ClanOfficerListResponse_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -280,11 +257,6 @@ GetClanOfficerCount :: inline (steamIDClan: uint64_steamid) -> s32 {
 
 GetClanOfficerByIndex :: inline (steamIDClan: uint64_steamid, iOfficer: s32) -> uint64_steamid {
     return SteamAPI_ISteamFriends_GetClanOfficerByIndex(steam_friends, steamIDClan, iOfficer);
-}
-
-
-GetUserRestrictions :: inline () -> uint32 {
-    return SteamAPI_ISteamFriends_GetUserRestrictions(steam_friends);
 }
 
 
@@ -364,7 +336,10 @@ JoinClanChatRoom :: (steamIDClan: uint64_steamid, code: Code) -> SteamAPICall_t 
         RegisterCallResult(
             call_result_id,
             (result: JoinClanChatRoomCompletionResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -453,7 +428,10 @@ GetFollowerCount :: (steamID: uint64_steamid, code: Code) -> SteamAPICall_t #exp
         RegisterCallResult(
             call_result_id,
             (result: FriendsGetFollowerCount_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -482,7 +460,10 @@ IsFollowing :: (steamID: uint64_steamid, code: Code) -> SteamAPICall_t #expand {
         RegisterCallResult(
             call_result_id,
             (result: FriendsIsFollowing_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -511,7 +492,10 @@ EnumerateFollowingList :: (unStartIndex: uint32, code: Code) -> SteamAPICall_t #
         RegisterCallResult(
             call_result_id,
             (result: FriendsEnumerateFollowingList_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -546,4 +530,51 @@ RegisterProtocolInOverlayBrowser :: inline (pchProtocol: *char) -> bool {
 
 ActivateGameOverlayInviteDialogConnectString :: inline (pchConnectString: *char) {
     SteamAPI_ISteamFriends_ActivateGameOverlayInviteDialogConnectString(steam_friends, pchConnectString);
+}
+
+
+RequestEquippedProfileItems :: inline (steamID: uint64_steamid) -> SteamAPICall_t {
+    return SteamAPI_ISteamFriends_RequestEquippedProfileItems(steam_friends, steamID);
+}
+
+RequestEquippedProfileItems :: inline (steamID: uint64_steamid, callback: (EquippedProfileItems_t, bool) -> ()) -> SteamAPICall_t {
+    call_result_id := RequestEquippedProfileItems(steamID);
+    if call_result_id {
+        RegisterCallResult(
+            call_result_id,
+            callback
+        );
+    }
+    return call_result_id;
+}
+
+RequestEquippedProfileItems :: (steamID: uint64_steamid, code: Code) -> SteamAPICall_t #expand {
+    call_result_id := RequestEquippedProfileItems(steamID);
+    if call_result_id {
+        RegisterCallResult(
+            call_result_id,
+            (result: EquippedProfileItems_t, io_failure: bool) -> () {
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
+            }
+        );
+    }
+    return call_result_id;
+}
+
+
+BHasEquippedProfileItem :: inline (steamID: uint64_steamid, itemType: ECommunityProfileItemType) -> bool {
+    return SteamAPI_ISteamFriends_BHasEquippedProfileItem(steam_friends, steamID, itemType);
+}
+
+
+GetProfileItemPropertyString :: inline (steamID: uint64_steamid, itemType: ECommunityProfileItemType, prop: ECommunityProfileItemProperty) -> string {
+    return to_string(SteamAPI_ISteamFriends_GetProfileItemPropertyString(steam_friends, steamID, itemType, prop));
+}
+
+
+GetProfileItemPropertyUint :: inline (steamID: uint64_steamid, itemType: ECommunityProfileItemType, prop: ECommunityProfileItemProperty) -> uint32 {
+    return SteamAPI_ISteamFriends_GetProfileItemPropertyUint(steam_friends, steamID, itemType, prop);
 }

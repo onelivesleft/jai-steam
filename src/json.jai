@@ -94,7 +94,7 @@ parse_value :: (to_parse: string) -> JSON_Value, remainder: string, success: boo
 
         case #char "{";
         obj := cast(*JSON_Object) alloc(size_of(JSON_Object));
-        <<obj, remainder, success = parse_object(remainder);
+        (.*)obj, remainder, success = parse_object(remainder);
         result = json_value(obj);
 
         case;
@@ -148,7 +148,6 @@ parse_object :: (str: string) -> result: JSON_Object, remainder: string, success
         return result, remainder, true;
     }
 
-    init(*result, 32);
     while true {
         if remainder[0] != #char "\""    return result, remainder, false;
 

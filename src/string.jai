@@ -1,27 +1,27 @@
 #scope_module
 
 
-mid :: inline (str: string, index: int) -> string #must {
+mid :: inline (str: string, index: int) -> string {
     return slice(str, index, str.count - index);
 }
 
 
-mid :: inline (str: string, first_index: int, last_index: int) -> string #must {
+mid :: inline (str: string, first_index: int, last_index: int) -> string {
     return slice(str, first_index, last_index - first_index);
 }
 
 
-is_letter :: inline (char: u8) -> bool #must {
+is_letter :: inline (char: u8) -> bool {
     return !(char < #char "A" || char > #char "z" || char > #char "Z" && char < #char "a");
 }
 
 
-strip :: inline (str: string) -> string #must {
+strip :: inline (str: string) -> string {
     return trim(str, " \t\n\r");
 }
 
 
-lstrip :: inline (str: string) -> string #must {
+lstrip :: inline (str: string) -> string {
     return trim_left(str, " \t\n\r");
 }
 
@@ -47,7 +47,7 @@ backward_til :: (str: string, sentinel: u8, index: Code) #expand {
 }
 
 
-contains :: (haystack: [] string, needle: string) -> bool #must {
+contains :: (haystack: [] string, needle: string) -> bool {
     for haystack  if it == needle  return true;
     return false;
 }
@@ -63,7 +63,7 @@ is_upper :: inline (c: u8) -> bool {
 }
 
 
-sane_name :: inline (name: string) -> string #must {
+sane_name :: inline (name: string) -> string {
     if name.count < 3 || !is_lower(name[0]) || name[1] != #char "_"
         return name;
     result := name;
@@ -86,7 +86,7 @@ sane_name :: inline (name: string) -> string #must {
 }
 
 
-snake_from_camel :: inline (str: string, preserve_caps := false) -> string #must {
+snake_from_camel :: inline (str: string, preserve_caps := false) -> string {
     if str == ""  return "";
 
     builder : String_Builder;
@@ -119,7 +119,7 @@ snake_from_camel :: inline (str: string, preserve_caps := false) -> string #must
 }
 
 
-parse_unicode :: (str: string) -> result: u16, success: bool #must {
+parse_unicode :: (str: string) -> result: u16, success: bool {
 	val, success, remainder := string_to_int(str, base = 16);
 	if !success || val > 0xFFFF || remainder.count  return 0, false;
 

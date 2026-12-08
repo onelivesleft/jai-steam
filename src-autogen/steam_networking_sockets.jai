@@ -61,8 +61,8 @@ SendMessageToConnection :: inline (hConn: HSteamNetConnection, pData: *void, cbD
 }
 
 
-SendMessages :: inline (nMessages: s32, pMessages: **SteamNetworkingMessage_t, pOutMessageNumberOrResult: *int64) {
-    SteamAPI_ISteamNetworkingSockets_SendMessages(steam_networking_sockets, nMessages, pMessages, pOutMessageNumberOrResult);
+SendMessages :: inline (nMessages: s32, pMessages: **SteamNetworkingMessage_t, pOutMessageNumberOrResult: *int64, bDeleteFailedMessages: bool) {
+    SteamAPI_ISteamNetworkingSockets_SendMessages(steam_networking_sockets, nMessages, pMessages, pOutMessageNumberOrResult, bDeleteFailedMessages);
 }
 
 
@@ -81,8 +81,8 @@ GetConnectionInfo :: inline (hConn: HSteamNetConnection, pInfo: *SteamNetConnect
 }
 
 
-GetQuickConnectionStatus :: inline (hConn: HSteamNetConnection, pStats: *SteamNetworkingQuickConnectionStatus) -> bool {
-    return SteamAPI_ISteamNetworkingSockets_GetQuickConnectionStatus(steam_networking_sockets, hConn, pStats);
+GetConnectionRealTimeStatus :: inline (hConn: HSteamNetConnection, pStatus: *SteamNetConnectionRealTimeStatus_t, nLanes: s32, pLanes: *SteamNetConnectionRealTimeLaneStatus_t) -> EResult {
+    return SteamAPI_ISteamNetworkingSockets_GetConnectionRealTimeStatus(steam_networking_sockets, hConn, pStatus, nLanes, pLanes);
 }
 
 
@@ -96,8 +96,13 @@ GetListenSocketAddress :: inline (hSocket: HSteamListenSocket, address: *SteamNe
 }
 
 
-CreateSocketPair :: inline (pOutConnection1: *HSteamNetConnection, pOutConnection2: *HSteamNetConnection, bUseNetworkLoopback: bool, pIdentity1: *SteamNetworkingIdentity, pIdentity2: *SteamNetworkingIdentity) -> bool {
-    return SteamAPI_ISteamNetworkingSockets_CreateSocketPair(steam_networking_sockets, pOutConnection1, pOutConnection2, bUseNetworkLoopback, pIdentity1, pIdentity2);
+CreateSocketPair :: inline (pOutConnection1: *HSteamNetConnection, pOutConnection2: *HSteamNetConnection, bUseNetworkLoopback: bool, pPeerIdentity1: *SteamNetworkingIdentity, pPeerIdentity2: *SteamNetworkingIdentity) -> bool {
+    return SteamAPI_ISteamNetworkingSockets_CreateSocketPair(steam_networking_sockets, pOutConnection1, pOutConnection2, bUseNetworkLoopback, pPeerIdentity1, pPeerIdentity2);
+}
+
+
+ConfigureConnectionLanes :: inline (hConn: HSteamNetConnection, nNumLanes: s32, pLanePriorities: *s32, pLaneWeights: *uint16) -> EResult {
+    return SteamAPI_ISteamNetworkingSockets_ConfigureConnectionLanes(steam_networking_sockets, hConn, nNumLanes, pLanePriorities, pLaneWeights);
 }
 
 
@@ -193,4 +198,34 @@ GetCertificateRequest :: inline (pcbBlob: *s32, pBlob: *void, errMsg: *SteamNetw
 
 SetCertificate :: inline (pCertificate: *void, cbCertificate: s32, errMsg: *SteamNetworkingErrMsg) -> bool {
     return SteamAPI_ISteamNetworkingSockets_SetCertificate(steam_networking_sockets, pCertificate, cbCertificate, errMsg);
+}
+
+
+ResetIdentity :: inline (pIdentity: *SteamNetworkingIdentity) {
+    SteamAPI_ISteamNetworkingSockets_ResetIdentity(steam_networking_sockets, pIdentity);
+}
+
+
+BeginAsyncRequestFakeIP :: inline (nNumPorts: s32) -> bool {
+    return SteamAPI_ISteamNetworkingSockets_BeginAsyncRequestFakeIP(steam_networking_sockets, nNumPorts);
+}
+
+
+GetFakeIP :: inline (idxFirstPort: s32, pInfo: *SteamNetworkingFakeIPResult_t) {
+    SteamAPI_ISteamNetworkingSockets_GetFakeIP(steam_networking_sockets, idxFirstPort, pInfo);
+}
+
+
+CreateListenSocketP2PFakeIP :: inline (idxFakePort: s32, nOptions: s32, pOptions: *SteamNetworkingConfigValue_t) -> HSteamListenSocket {
+    return SteamAPI_ISteamNetworkingSockets_CreateListenSocketP2PFakeIP(steam_networking_sockets, idxFakePort, nOptions, pOptions);
+}
+
+
+GetRemoteFakeIPForConnection :: inline (hConn: HSteamNetConnection, pOutAddr: *SteamNetworkingIPAddr) -> EResult {
+    return SteamAPI_ISteamNetworkingSockets_GetRemoteFakeIPForConnection(steam_networking_sockets, hConn, pOutAddr);
+}
+
+
+CreateFakeUDPPort :: inline (idxFakeServerPort: s32) -> *ISteamNetworkingFakeUDPPort {
+    return SteamAPI_ISteamNetworkingSockets_CreateFakeUDPPort(steam_networking_sockets, idxFakeServerPort);
 }

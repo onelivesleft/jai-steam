@@ -1,17 +1,19 @@
-# Jai-Steam v1.51.0
+# Jai-Steam v1.65.0
 
-## Jai Wrapper for Steamworks SDK v1.51
+## Jai Wrapper for Steamworks SDK v1.65
 
-* Standard Use
-* Build Script
-* Flat API
-* Module Parameters
+- [Standard use](#standard-use)
+- [Build script](#build-script)
+- [Flat API](#flat-api)
+- [Migrating from 1.51](#migrating-from-151)
+- [Regenerating bindings](#regenerating-bindings)
+- [Full API reference](steam_jai_docs.md)
 
 ## Standard Use
 
 By default Jai-Steam will make accessing the Steamworks API as simple as possible; it will handle the internal classes and give you easy access to callbacks and Call Results.
 
-You are expected to compile it with a build script (which will automate the registration of callbacks); see the section below on how to do this.  If you do not want to use a build script, you muse tell the module so when you import it, by setting the `has_build_script` module parameter to false.
+You are expected to compile it with a build script (which will automate the registration of callbacks); see the section below on how to do this.  If you do not want to use a build script, you must tell the module so when you import it, by setting the `has_build_script` module parameter to false.
 
 Using this module requires a few steps, but is fairly simple.  You need to call these procedures:
 
@@ -24,8 +26,7 @@ Example:
 #import "Steam";
 
 main :: () {
-    init_steam := InitSteam();
-    if !init_steam  log_error("Failed to initialize Steam");
+    if !InitSteam()  return;
 
     should_quit := false;
     while !should_quit {
@@ -116,7 +117,7 @@ main :: () {
     GetNumberOfCurrentPlayers(#code {
         if !io_failure {
             if (result.m_bSuccess)
-                `player_count = result.m_cPlayers; // notice the backtick
+                player_count = result.m_cPlayers;
             else
                 log_error("Failed to get Num Players\n");
         }
@@ -131,7 +132,7 @@ main :: () {
 
 All call result callbacks have the same pattern of parameters: a result of the type of the call result, and an io_failure bool.  When you use the code block version these are standardized in name as `result` and `io_failure`.
 
-Notice that to access the global variable `player_count` in the code block it must be backticked: this is true for any name in your game you wish to access outwith the Steam library codebase.  Thus the trade-off between using the lambda form and the code block form is the former requires you to specify the parameter list (including the call result type), while the latter requires you to backtick any game variables you use.
+The code block can reference globals from the calling module directly. Like a callback procedure, it runs later and cannot capture local variables from the function that starts the async operation.
 
 Alternatively, you can call the function without any additional parameters, in which case it will not be registered with the callback system automatically; you will have to do it yourself:
 
@@ -201,8 +202,7 @@ path_to_exe :: ".";
 
 #run {
     build_options := get_build_options();
-    build_options.output_type = .NO_OUTPUT;
-    set_build_options(build_options);
+    set_build_options_dc(.{do_output = false});
 
     build_options.output_type = .EXECUTABLE;
     build_options.output_executable_name = your_exe;
@@ -234,3 +234,46 @@ Doing this will enable:
 
 
 
+## Flat API
+
+Import with `use_flat_api = true` to work with explicit interface pointers and manual callback dispatch. `SteamAPI_Init()` returns a boolean and enables manual dispatch on success.
+
+```jai
+#import "Steam"(use_flat_api = true);
+#import "Basic";
+
+main :: () {
+    if !SteamAPI_Init()  return;
+    defer SteamAPI_Shutdown();
+
+    utils := SteamUtils();
+    print("Steam hardware: %\n", IsRunningOnSteamHardware(utils));
+
+    for message, is_call_result: SteamAPI_Callbacks {
+        // Process the callback or call result before the next iteration.
+    }
+}
+```
+
+Use `expose_raw_calls = true` with the standard wrapper to call the generated `SteamAPI_ISteam…` procedures directly. Those procedures take an explicit interface pointer.
+
+## Migrating from 1.51
+
+- Rebuild against the 1.65 bindings and ship the matching Steam API runtime from `lib/`. The module uses `SteamClient023` and the versioned accessors declared by the 1.65 headers.
+- `InitSteam()` and the flat wrapper's `SteamAPI_Init()` retain their boolean return values and use the SDK's `SteamAPI_InitFlat` export. Flat callers who need the initialization result and error text can call `SteamAPI_InitFlat(*error_message)` with a `SteamErrMsg`, then call `SteamAPI_ManualDispatch_Init()` on success.
+- Remove calls to `RequestCurrentStats()`. Steam synchronizes the local user's stats before launch. The SDK also removed `ISteamMusicRemote`, `ISteamGameSearch`, and the separate `SteamGameServerApps` accessor.
+- `GetAuthSessionTicket` takes an optional `*SteamNetworkingIdentity` in the standard wrapper. Flat and raw callers pass the pointer explicitly, or pass `null` if they have no identity to specify.
+- Steam Input's `InitInput` takes a flag that controls explicit frame updates. Pass `true` when calling `RunFrame(false)` yourself, and `false` when relying on Steam's automatic updates.
+- Steam hardware queries include `IsRunningOnSteamHardware()`, `GetSteamHardwareDefaultConfig()`, and `IsRunningUnderProton()`. See Valve's 1.65 release notes and headers for their intended uses and the replacement guidance for `IsRunningOnSteamDeck()`. [Steamworks SDK release notes](sdk/Readme.txt)
+
+## Regenerating bindings
+
+Run these commands from the repository root with the SDK extracted under `sdk/`. The generator reads `sdk/public/steam/steam_api_flat.h` and `steam_api.json` and replaces the contents of `src-autogen/`.
+
+```sh
+mkdir -p .build
+"$HOME/opt/jai/bin/jai-linux" generate_files.jai -output_path .build
+./.build/generate_files
+```
+
+On Windows, use `jai.exe` and run the resulting `generate_files.exe`. The vendored SDK comes from `steamworks_sdk_165.zip`. The copies under `lib/` are the Windows x64, Linux x64, and universal macOS redistributables linked by the module.

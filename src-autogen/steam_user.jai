@@ -16,13 +16,13 @@ GetSteamID :: inline () -> uint64_steamid {
 }
 
 
-InitiateGameConnection :: inline (pAuthBlob: *void, cbMaxAuthBlob: s32, steamIDGameServer: uint64_steamid, unIPServer: uint32, usPortServer: uint16, bSecure: bool) -> s32 {
-    return SteamAPI_ISteamUser_InitiateGameConnection(steam_user, pAuthBlob, cbMaxAuthBlob, steamIDGameServer, unIPServer, usPortServer, bSecure);
+InitiateGameConnection_DEPRECATED :: inline (pAuthBlob: *void, cbMaxAuthBlob: s32, steamIDGameServer: uint64_steamid, unIPServer: uint32, usPortServer: uint16, bSecure: bool) -> s32 {
+    return SteamAPI_ISteamUser_InitiateGameConnection_DEPRECATED(steam_user, pAuthBlob, cbMaxAuthBlob, steamIDGameServer, unIPServer, usPortServer, bSecure);
 }
 
 
-TerminateGameConnection :: inline (unIPServer: uint32, usPortServer: uint16) {
-    SteamAPI_ISteamUser_TerminateGameConnection(steam_user, unIPServer, usPortServer);
+TerminateGameConnection_DEPRECATED :: inline (unIPServer: uint32, usPortServer: uint16) {
+    SteamAPI_ISteamUser_TerminateGameConnection_DEPRECATED(steam_user, unIPServer, usPortServer);
 }
 
 
@@ -66,8 +66,13 @@ GetVoiceOptimalSampleRate :: inline () -> uint32 {
 }
 
 
-GetAuthSessionTicket :: inline (pTicket: *void, cbMaxTicket: s32, pcbTicket: *uint32) -> HAuthTicket {
-    return SteamAPI_ISteamUser_GetAuthSessionTicket(steam_user, pTicket, cbMaxTicket, pcbTicket);
+GetAuthSessionTicket :: inline (pTicket: *void, cbMaxTicket: s32, pcbTicket: *uint32, pSteamNetworkingIdentity: *SteamNetworkingIdentity = null) -> HAuthTicket {
+    return SteamAPI_ISteamUser_GetAuthSessionTicket(steam_user, pTicket, cbMaxTicket, pcbTicket, pSteamNetworkingIdentity);
+}
+
+
+GetAuthTicketForWebApi :: inline (pchIdentity: *char) -> HAuthTicket {
+    return SteamAPI_ISteamUser_GetAuthTicketForWebApi(steam_user, pchIdentity);
 }
 
 
@@ -122,7 +127,10 @@ RequestEncryptedAppTicket :: (pDataToInclude: *void, cbDataToInclude: s32, code:
         RegisterCallResult(
             call_result_id,
             (result: EncryptedAppTicketResponse_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -166,7 +174,10 @@ RequestStoreAuthURL :: (pchRedirectURL: *char, code: Code) -> SteamAPICall_t #ex
         RegisterCallResult(
             call_result_id,
             (result: StoreAuthURLResponse_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -215,7 +226,10 @@ GetMarketEligibility :: (code: Code) -> SteamAPICall_t #expand {
         RegisterCallResult(
             call_result_id,
             (result: MarketEligibilityResponse_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -244,7 +258,10 @@ GetDurationControl :: (code: Code) -> SteamAPICall_t #expand {
         RegisterCallResult(
             call_result_id,
             (result: DurationControl_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }

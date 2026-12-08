@@ -42,7 +42,10 @@ SendQueryUGCRequest :: (handle: UGCQueryHandle_t, code: Code) -> SteamAPICall_t 
         RegisterCallResult(
             call_result_id,
             (result: SteamUGCQueryCompleted_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -112,6 +115,21 @@ GetQueryUGCKeyValueTag :: inline (handle: UGCQueryHandle_t, index: uint32, keyVa
 
 GetQueryFirstUGCKeyValueTag :: inline (handle: UGCQueryHandle_t, index: uint32, pchKey: *char, pchValue: *char, cchValueSize: uint32) -> bool {
     return SteamAPI_ISteamUGC_GetQueryFirstUGCKeyValueTag(steam_ugc, handle, index, pchKey, pchValue, cchValueSize);
+}
+
+
+GetNumSupportedGameVersions :: inline (handle: UGCQueryHandle_t, index: uint32) -> uint32 {
+    return SteamAPI_ISteamUGC_GetNumSupportedGameVersions(steam_ugc, handle, index);
+}
+
+
+GetSupportedGameVersionData :: inline (handle: UGCQueryHandle_t, index: uint32, versionIndex: uint32, pchGameBranchMin: *char, pchGameBranchMax: *char, cchGameBranchSize: uint32) -> bool {
+    return SteamAPI_ISteamUGC_GetSupportedGameVersionData(steam_ugc, handle, index, versionIndex, pchGameBranchMin, pchGameBranchMax, cchGameBranchSize);
+}
+
+
+GetQueryUGCContentDescriptors :: inline (handle: UGCQueryHandle_t, index: uint32, pvecDescriptors: *EUGCContentDescriptorID, cMaxEntries: uint32) -> uint32 {
+    return SteamAPI_ISteamUGC_GetQueryUGCContentDescriptors(steam_ugc, handle, index, pvecDescriptors, cMaxEntries);
 }
 
 
@@ -185,6 +203,11 @@ SetAllowCachedResponse :: inline (handle: UGCQueryHandle_t, unMaxAgeSeconds: uin
 }
 
 
+SetAdminQuery :: inline (handle: UGCUpdateHandle_t, bAdminQuery: bool) -> bool {
+    return SteamAPI_ISteamUGC_SetAdminQuery(steam_ugc, handle, bAdminQuery);
+}
+
+
 SetCloudFileNameFilter :: inline (handle: UGCQueryHandle_t, pMatchCloudFileName: *char) -> bool {
     return SteamAPI_ISteamUGC_SetCloudFileNameFilter(steam_ugc, handle, pMatchCloudFileName);
 }
@@ -202,6 +225,16 @@ SetSearchText :: inline (handle: UGCQueryHandle_t, pSearchText: *char) -> bool {
 
 SetRankedByTrendDays :: inline (handle: UGCQueryHandle_t, unDays: uint32) -> bool {
     return SteamAPI_ISteamUGC_SetRankedByTrendDays(steam_ugc, handle, unDays);
+}
+
+
+SetTimeCreatedDateRange :: inline (handle: UGCQueryHandle_t, rtStart: RTime32, rtEnd: RTime32) -> bool {
+    return SteamAPI_ISteamUGC_SetTimeCreatedDateRange(steam_ugc, handle, rtStart, rtEnd);
+}
+
+
+SetTimeUpdatedDateRange :: inline (handle: UGCQueryHandle_t, rtStart: RTime32, rtEnd: RTime32) -> bool {
+    return SteamAPI_ISteamUGC_SetTimeUpdatedDateRange(steam_ugc, handle, rtStart, rtEnd);
 }
 
 
@@ -231,7 +264,10 @@ RequestUGCDetails :: (nPublishedFileID: PublishedFileId_t, unMaxAgeSeconds: uint
         RegisterCallResult(
             call_result_id,
             (result: SteamUGCRequestUGCDetailsResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -260,7 +296,10 @@ CreateItem :: (nConsumerAppId: AppId_t, eFileType: EWorkshopFileType, code: Code
         RegisterCallResult(
             call_result_id,
             (result: CreateItemResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -298,8 +337,8 @@ SetItemVisibility :: inline (handle: UGCUpdateHandle_t, eVisibility: ERemoteStor
 }
 
 
-SetItemTags :: inline (updateHandle: UGCUpdateHandle_t, pTags: *SteamParamStringArray_t) -> bool {
-    return SteamAPI_ISteamUGC_SetItemTags(steam_ugc, updateHandle, pTags);
+SetItemTags :: inline (updateHandle: UGCUpdateHandle_t, pTags: *SteamParamStringArray_t, bAllowAdminTags: bool) -> bool {
+    return SteamAPI_ISteamUGC_SetItemTags(steam_ugc, updateHandle, pTags, bAllowAdminTags);
 }
 
 
@@ -358,6 +397,21 @@ RemoveItemPreview :: inline (handle: UGCUpdateHandle_t, index: uint32) -> bool {
 }
 
 
+AddContentDescriptor :: inline (handle: UGCUpdateHandle_t, descid: EUGCContentDescriptorID) -> bool {
+    return SteamAPI_ISteamUGC_AddContentDescriptor(steam_ugc, handle, descid);
+}
+
+
+RemoveContentDescriptor :: inline (handle: UGCUpdateHandle_t, descid: EUGCContentDescriptorID) -> bool {
+    return SteamAPI_ISteamUGC_RemoveContentDescriptor(steam_ugc, handle, descid);
+}
+
+
+SetRequiredGameVersions :: inline (handle: UGCUpdateHandle_t, pszGameBranchMin: *char, pszGameBranchMax: *char) -> bool {
+    return SteamAPI_ISteamUGC_SetRequiredGameVersions(steam_ugc, handle, pszGameBranchMin, pszGameBranchMax);
+}
+
+
 SubmitItemUpdate :: inline (handle: UGCUpdateHandle_t, pchChangeNote: *char) -> SteamAPICall_t {
     return SteamAPI_ISteamUGC_SubmitItemUpdate(steam_ugc, handle, pchChangeNote);
 }
@@ -379,7 +433,10 @@ SubmitItemUpdate :: (handle: UGCUpdateHandle_t, pchChangeNote: *char, code: Code
         RegisterCallResult(
             call_result_id,
             (result: SubmitItemUpdateResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -413,7 +470,10 @@ SetUserItemVote :: (nPublishedFileID: PublishedFileId_t, bVoteUp: bool, code: Co
         RegisterCallResult(
             call_result_id,
             (result: SetUserItemVoteResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -442,7 +502,10 @@ GetUserItemVote :: (nPublishedFileID: PublishedFileId_t, code: Code) -> SteamAPI
         RegisterCallResult(
             call_result_id,
             (result: GetUserItemVoteResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -471,7 +534,10 @@ AddItemToFavorites :: (nAppId: AppId_t, nPublishedFileID: PublishedFileId_t, cod
         RegisterCallResult(
             call_result_id,
             (result: UserFavoriteItemsListChanged_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -500,7 +566,10 @@ RemoveItemFromFavorites :: (nAppId: AppId_t, nPublishedFileID: PublishedFileId_t
         RegisterCallResult(
             call_result_id,
             (result: UserFavoriteItemsListChanged_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -529,7 +598,10 @@ SubscribeItem :: (nPublishedFileID: PublishedFileId_t, code: Code) -> SteamAPICa
         RegisterCallResult(
             call_result_id,
             (result: RemoteStorageSubscribePublishedFileResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -558,7 +630,10 @@ UnsubscribeItem :: (nPublishedFileID: PublishedFileId_t, code: Code) -> SteamAPI
         RegisterCallResult(
             call_result_id,
             (result: RemoteStorageUnsubscribePublishedFileResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -566,13 +641,13 @@ UnsubscribeItem :: (nPublishedFileID: PublishedFileId_t, code: Code) -> SteamAPI
 }
 
 
-GetNumSubscribedItems :: inline () -> uint32 {
-    return SteamAPI_ISteamUGC_GetNumSubscribedItems(steam_ugc);
+GetNumSubscribedItems :: inline (bIncludeLocallyDisabled: bool) -> uint32 {
+    return SteamAPI_ISteamUGC_GetNumSubscribedItems(steam_ugc, bIncludeLocallyDisabled);
 }
 
 
-GetSubscribedItems :: inline (pvecPublishedFileID: *PublishedFileId_t, cMaxEntries: uint32) -> uint32 {
-    return SteamAPI_ISteamUGC_GetSubscribedItems(steam_ugc, pvecPublishedFileID, cMaxEntries);
+GetSubscribedItems :: inline (pvecPublishedFileID: *PublishedFileId_t, cMaxEntries: uint32, bIncludeLocallyDisabled: bool) -> uint32 {
+    return SteamAPI_ISteamUGC_GetSubscribedItems(steam_ugc, pvecPublishedFileID, cMaxEntries, bIncludeLocallyDisabled);
 }
 
 
@@ -627,7 +702,10 @@ StartPlaytimeTracking :: (pvecPublishedFileID: *PublishedFileId_t, unNumPublishe
         RegisterCallResult(
             call_result_id,
             (result: StartPlaytimeTrackingResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -656,7 +734,10 @@ StopPlaytimeTracking :: (pvecPublishedFileID: *PublishedFileId_t, unNumPublished
         RegisterCallResult(
             call_result_id,
             (result: StopPlaytimeTrackingResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -685,7 +766,10 @@ StopPlaytimeTrackingForAllItems :: (code: Code) -> SteamAPICall_t #expand {
         RegisterCallResult(
             call_result_id,
             (result: StopPlaytimeTrackingResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -714,7 +798,10 @@ AddDependency :: (nParentPublishedFileID: PublishedFileId_t, nChildPublishedFile
         RegisterCallResult(
             call_result_id,
             (result: AddUGCDependencyResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -743,7 +830,10 @@ RemoveDependency :: (nParentPublishedFileID: PublishedFileId_t, nChildPublishedF
         RegisterCallResult(
             call_result_id,
             (result: RemoveUGCDependencyResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -772,7 +862,10 @@ AddAppDependency :: (nPublishedFileID: PublishedFileId_t, nAppID: AppId_t, code:
         RegisterCallResult(
             call_result_id,
             (result: AddAppDependencyResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -801,7 +894,10 @@ RemoveAppDependency :: (nPublishedFileID: PublishedFileId_t, nAppID: AppId_t, co
         RegisterCallResult(
             call_result_id,
             (result: RemoveAppDependencyResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -830,7 +926,10 @@ GetAppDependencies :: (nPublishedFileID: PublishedFileId_t, code: Code) -> Steam
         RegisterCallResult(
             call_result_id,
             (result: GetAppDependenciesResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
@@ -859,9 +958,79 @@ DeleteItem :: (nPublishedFileID: PublishedFileId_t, code: Code) -> SteamAPICall_
         RegisterCallResult(
             call_result_id,
             (result: DeleteItemResult_t, io_failure: bool) -> () {
-                #insert,scope() code;
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
             }
         );
     }
     return call_result_id;
+}
+
+
+ShowWorkshopEULA :: inline () -> bool {
+    return SteamAPI_ISteamUGC_ShowWorkshopEULA(steam_ugc);
+}
+
+
+GetWorkshopEULAStatus :: inline () -> SteamAPICall_t {
+    return SteamAPI_ISteamUGC_GetWorkshopEULAStatus(steam_ugc);
+}
+
+GetWorkshopEULAStatus :: inline (callback: (WorkshopEULAStatus_t, bool) -> ()) -> SteamAPICall_t {
+    call_result_id := GetWorkshopEULAStatus();
+    if call_result_id {
+        RegisterCallResult(
+            call_result_id,
+            callback
+        );
+    }
+    return call_result_id;
+}
+
+GetWorkshopEULAStatus :: (code: Code) -> SteamAPICall_t #expand {
+    call_result_id := GetWorkshopEULAStatus();
+    if call_result_id {
+        RegisterCallResult(
+            call_result_id,
+            (result: WorkshopEULAStatus_t, io_failure: bool) -> () {
+                result_scope :: #scope_make(#scope_parent(code));
+                #scope_bind(result_scope)(result, io_failure);
+                body_scope :: #scope_make(result_scope);
+                #insert,scope(body_scope) code;
+            }
+        );
+    }
+    return call_result_id;
+}
+
+
+GetUserContentDescriptorPreferences :: inline (pvecDescriptors: *EUGCContentDescriptorID, cMaxEntries: uint32) -> uint32 {
+    return SteamAPI_ISteamUGC_GetUserContentDescriptorPreferences(steam_ugc, pvecDescriptors, cMaxEntries);
+}
+
+
+SetItemsDisabledLocally :: inline (pvecPublishedFileIDs: *PublishedFileId_t, unNumPublishedFileIDs: uint32, bDisabledLocally: bool) -> bool {
+    return SteamAPI_ISteamUGC_SetItemsDisabledLocally(steam_ugc, pvecPublishedFileIDs, unNumPublishedFileIDs, bDisabledLocally);
+}
+
+
+SetSubscriptionsLoadOrder :: inline (pvecPublishedFileIDs: *PublishedFileId_t, unNumPublishedFileIDs: uint32) -> bool {
+    return SteamAPI_ISteamUGC_SetSubscriptionsLoadOrder(steam_ugc, pvecPublishedFileIDs, unNumPublishedFileIDs);
+}
+
+
+MarkDownloadedItemAsUnused :: inline (nPublishedFileID: PublishedFileId_t) -> bool {
+    return SteamAPI_ISteamUGC_MarkDownloadedItemAsUnused(steam_ugc, nPublishedFileID);
+}
+
+
+GetNumDownloadedItems :: inline () -> uint32 {
+    return SteamAPI_ISteamUGC_GetNumDownloadedItems(steam_ugc);
+}
+
+
+GetDownloadedItems :: inline (pvecPublishedFileIDs: *PublishedFileId_t, cMaxEntries: uint32) -> uint32 {
+    return SteamAPI_ISteamUGC_GetDownloadedItems(steam_ugc, pvecPublishedFileIDs, cMaxEntries);
 }

@@ -26,6 +26,6 @@ CloseChannelWithUser :: inline (identityRemote: *SteamNetworkingIdentity, nLocal
 }
 
 
-GetSessionConnectionInfo :: inline (identityRemote: *SteamNetworkingIdentity, pConnectionInfo: *SteamNetConnectionInfo_t, pQuickStatus: *SteamNetworkingQuickConnectionStatus) -> ESteamNetworkingConnectionState {
+GetSessionConnectionInfo :: inline (identityRemote: *SteamNetworkingIdentity, pConnectionInfo: *SteamNetConnectionInfo_t, pQuickStatus: *SteamNetConnectionRealTimeStatus_t) -> ESteamNetworkingConnectionState {
     return SteamAPI_ISteamNetworkingMessages_GetSessionConnectionInfo(steam_networking_messages, identityRemote, pConnectionInfo, pQuickStatus);
 }

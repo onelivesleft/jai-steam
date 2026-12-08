@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2008, Valve LLC, All rights reserved. ============
+//========= Copyright ï¿½ 1996-2008, Valve LLC, All rights reserved. ============
 //
 // Purpose: Defines the wire protocol for the game
 //
@@ -23,6 +23,7 @@ enum EMessage
 	k_EMsgServerUpdateWorld = k_EMsgServerBegin+4,
 	k_EMsgServerExiting = k_EMsgServerBegin+5,
 	k_EMsgServerPingResponse = k_EMsgServerBegin+6,
+	k_EMsgServerPlayerHitSun = k_EMsgServerBegin+7,
 
 	// Client messages
 	k_EMsgClientBegin = 500,
@@ -47,11 +48,11 @@ enum EMessage
 // enums for use in 
 enum EDisconnectReason
 {
-	k_EDRClientDisconnect = ESteamNetConnectionEnd::k_ESteamNetConnectionEnd_App_Min + 1,
-	k_EDRServerClosed = ESteamNetConnectionEnd::k_ESteamNetConnectionEnd_App_Min + 2,
-	k_EDRServerReject = ESteamNetConnectionEnd::k_ESteamNetConnectionEnd_App_Min + 3,
-	k_EDRServerFull = ESteamNetConnectionEnd::k_ESteamNetConnectionEnd_App_Min + 4,
-	k_EDRClientKicked = ESteamNetConnectionEnd::k_ESteamNetConnectionEnd_App_Min + 5
+	k_EDRClientDisconnect = k_ESteamNetConnectionEnd_App_Min + 1,
+	k_EDRServerClosed = k_ESteamNetConnectionEnd_App_Min + 2,
+	k_EDRServerReject = k_ESteamNetConnectionEnd_App_Min + 3,
+	k_EDRServerFull = k_ESteamNetConnectionEnd_App_Min + 4,
+	k_EDRClientKicked = k_ESteamNetConnectionEnd_App_Min + 5
 };
 
 
@@ -171,7 +172,6 @@ struct MsgP2PSendingTicket_t
 	MsgP2PSendingTicket_t() : m_dwMessageType( LittleDWord( k_EMsgP2PSendingTicket ) ) {}
 	DWORD GetMessageType() { return LittleDWord( m_dwMessageType ); }
 
-
 	void SetToken( const void *pToken, uint32 unLen ) { m_uTokenLen = LittleDWord( unLen ); memcpy( m_rgchToken, pToken, MIN( unLen, sizeof( m_rgchToken ) ) ); }
 	uint32 GetTokenLen() const { return LittleDWord( m_uTokenLen ); }
 	const char *GetTokenPtr() const { return m_rgchToken; }
@@ -181,7 +181,7 @@ struct MsgP2PSendingTicket_t
 	uint64 GetSteamID() const { return LittleQWord( m_ulSteamID ); }
 
 private:
-	const DWORD m_dwMessageType;
+	DWORD m_dwMessageType;
 	uint32 m_uTokenLen;
 	char m_rgchToken[1024];
 	uint64 m_ulSteamID;
@@ -202,6 +202,20 @@ struct MsgVoiceChatData_t
 private:
 	const DWORD m_dwMessageType;
 	uint32 m_uDataLength;
+	CSteamID from_steamID;
+};
+
+// A notification to the client that this player collided with the sun
+struct MsgServerPlayerHitSun_t
+{
+	MsgServerPlayerHitSun_t() : m_dwMessageType( LittleDWord( k_EMsgServerPlayerHitSun ) ) {}
+	DWORD GetMessageType() const { return LittleDWord( m_dwMessageType ); }
+
+	void SetSteamID( CSteamID steamID ) { from_steamID = steamID; }
+	CSteamID GetSteamID() const { return from_steamID; }
+
+private:
+	const DWORD m_dwMessageType;
 	CSteamID from_steamID;
 };
 
